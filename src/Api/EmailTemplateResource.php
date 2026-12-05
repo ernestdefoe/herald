@@ -12,7 +12,6 @@ use ErnestDefoe\Herald\Emails\Overrides;
 use ErnestDefoe\Herald\Emails\Preview;
 use ErnestDefoe\Herald\Emails\Wording;
 use Flarum\Api\Context;
-use Tobyz\JsonApiServer\Context as BaseContext;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
@@ -23,6 +22,7 @@ use Illuminate\Mail\Message;
 use Illuminate\Support\Arr;
 use Illuminate\Support\HtmlString;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Tobyz\JsonApiServer\Context as BaseContext;
 use Tobyz\JsonApiServer\Exception\NotFoundException;
 
 /**

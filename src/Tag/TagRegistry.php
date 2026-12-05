@@ -6,8 +6,8 @@ use ErnestDefoe\Herald\Subscriber;
 use ErnestDefoe\Herald\Unsubscribe\Token;
 use Flarum\User\User;
 use Illuminate\Contracts\Container\Container;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Illuminate\Support\Collection;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TagRegistry
 {

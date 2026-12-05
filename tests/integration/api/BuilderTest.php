@@ -4,9 +4,9 @@ namespace ErnestDefoe\Herald\Tests\integration\api;
 
 use ErnestDefoe\Herald\Tests\integration\SeedsHerald;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
+use Flarum\Testing\integration\TestCase;
 use Laminas\Diactoros\StreamFactory;
 use Laminas\Diactoros\UploadedFile;
-use Flarum\Testing\integration\TestCase;
 use PHPUnit\Framework\Attributes\Test;
 
 /**

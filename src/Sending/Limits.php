@@ -5,9 +5,9 @@ namespace ErnestDefoe\Herald\Sending;
 use Carbon\Carbon;
 use ErnestDefoe\Herald\Settings;
 use Flarum\Settings\SettingsRepositoryInterface;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository as Cache;
-use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Database\ConnectionInterface;
 
 /**

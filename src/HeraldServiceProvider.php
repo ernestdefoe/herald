@@ -2,6 +2,9 @@
 
 namespace ErnestDefoe\Herald;
 
+use ErnestDefoe\Herald\Emails\EmailRenderer;
+use ErnestDefoe\Herald\Emails\OverrideFinder;
+use ErnestDefoe\Herald\Emails\TranslationLoader;
 use ErnestDefoe\Herald\Filter\CountFilter;
 use ErnestDefoe\Herald\Filter\FilterRegistry;
 use ErnestDefoe\Herald\Filter\GroupFilter;
@@ -12,9 +15,6 @@ use ErnestDefoe\Herald\Tag\LinkTags;
 use ErnestDefoe\Herald\Tag\MemberTags;
 use ErnestDefoe\Herald\Tag\SuiteTags;
 use ErnestDefoe\Herald\Tag\TagRegistry;
-use ErnestDefoe\Herald\Emails\EmailRenderer;
-use ErnestDefoe\Herald\Emails\OverrideFinder;
-use ErnestDefoe\Herald\Emails\TranslationLoader;
 use Flarum\Formatter\Formatter;
 use Flarum\Foundation\AbstractServiceProvider;
 use Flarum\Locale\LocaleManager;

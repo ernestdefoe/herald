@@ -23,7 +23,7 @@ class Blocks
      * text:N   plain text, at most N characters
      * markup:N Markup text, at most N characters
      * int:min:max:default
-     * enum:a,b first is the default
+     * enum:a,b first is the default.
      */
     public const FIELDS = [
         'hero' => ['title' => 'text:200', 'text' => 'markup:800', 'image' => 'image', 'alt' => 'text:200', 'label' => 'text:60', 'url' => 'url', 'align' => 'enum:center,left', 'color' => 'color'],
