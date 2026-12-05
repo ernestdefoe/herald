@@ -311,6 +311,30 @@ class ForumEmailsTest extends TestCase
     }
 
     #[Test]
+    public function members_and_moderators_get_nothing(): void
+    {
+        $id = $this->customise(['texts' => ['herald-test.email.ping.subject' => 'Admin {username}']])['data']['id'];
+
+        foreach ([2, 3] as $actor) {
+            foreach ([
+                ['GET', '/api/herald-email-templates/catalog', null],
+                ['GET', '/api/herald-email-templates/'.$id, null],
+                ['POST', '/api/herald-email-templates/preview', ['emailKey' => self::KEY]],
+                ['POST', '/api/herald-email-templates/test', ['emailKey' => self::KEY]],
+                ['POST', '/api/herald-email-templates/brand', ['enabled' => true]],
+                ['POST', '/api/herald-email-templates/'.$id.'/restore', ['revision' => 1]],
+                ['PATCH', '/api/herald-email-templates/'.$id, ['data' => ['type' => 'herald-email-templates', 'id' => $id, 'attributes' => ['enabled' => false]]]],
+                ['DELETE', '/api/herald-email-templates/'.$id, null],
+            ] as [$method, $path, $body]) {
+                $this->assertContains($this->call($method, $path, $actor, $body)->getStatusCode(), [401, 403, 404], "$method $path as user $actor");
+            }
+        }
+
+        $this->assertSame(1, $this->database()->table('herald_email_templates')->count(), 'nothing was changed or deleted');
+        $this->assertNull($this->database()->table('settings')->where('key', 'ernestdefoe-herald.brand_enabled')->value('value'));
+    }
+
+    #[Test]
     public function preview_and_reset(): void
     {
         $response = $this->call('POST', '/api/herald-email-templates/preview', 1, [
