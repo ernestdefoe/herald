@@ -54,7 +54,7 @@ class ForumEmailsTest extends TestCase
                 ['id' => 6, 'username' => '<b>Evil</b> & co', 'email' => 'evil@machine.local', 'is_email_confirmed' => 1],
             ],
             'discussions' => [
-                ['id' => 1, 'title' => 'Night <i>shots</i>', 'created_at' => Carbon::now(), 'user_id' => 6, 'first_post_id' => 1, 'comment_count' => 1, 'last_post_number' => 1],
+                ['id' => 1, 'title' => 'Night <i>shots</i>', 'slug' => 'night-shots', 'created_at' => Carbon::now(), 'user_id' => 6, 'first_post_id' => 1, 'comment_count' => 1, 'last_post_number' => 1],
             ],
             'posts' => [
                 ['id' => 1, 'discussion_id' => 1, 'number' => 1, 'created_at' => Carbon::now(), 'user_id' => 6, 'type' => 'comment', 'content' => '<t><p>The f/1.8 lens <b>works</b>.</p></t>'],

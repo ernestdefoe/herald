@@ -352,7 +352,9 @@ ernestdefoe-herald:
         children: Include child tags
         skipEarlier: "Leave out discussions an earlier block lists"
         name: Name
+        html: HTML
       help:
+        html_html: "Tables and inline styles work best in inboxes. Links: https, mailto, or a link tag from the list. Images: https only."
         image: "An https:// address, or upload one (JPEG, PNG, GIF or WebP)."
         hero_alt: "Read aloud to people who can't see it, and shown when images are off."
         image_alt: "Read aloud to people who can't see it, and shown when images are off."
@@ -427,6 +429,10 @@ ernestdefoe-herald:
         last_sent: Last sent
       never: Not yet
       core: Flarum
+      parts:
+        subject: Subject
+        body: Body
+        plain_body: Plain-text body
       categories:
         accounts: Accounts
         notifications: Notifications
@@ -488,7 +494,8 @@ ernestdefoe-herald:
         dark: Dark
         sample: "Preview with the newest post you can see. Unsaved changes are shown."
         subject: "Subject: {subject}"
-        unsaved: "You have unsaved changes."
+        unsaved: "You have unsaved changes. Leave without saving?"
+        read_button: Read it
       tags:
         member_name: The recipient's display name
         suite_name: Your forum's name

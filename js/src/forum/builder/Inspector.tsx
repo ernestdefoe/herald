@@ -83,6 +83,18 @@ export default class Inspector extends Component<InspectorAttrs> {
       case 'markup':
         return wrapField(this.markup(id, value, set));
 
+      case 'code':
+        return wrapField(
+          <textarea
+            id={id}
+            className="FormControl HeraldCode"
+            rows={14}
+            spellcheck={false}
+            value={value}
+            oninput={(e: any) => set(e.target.value, true)}
+          />
+        );
+
       case 'image':
         return wrapField(this.image(id, value, set));
 

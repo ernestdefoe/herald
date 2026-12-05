@@ -140,6 +140,14 @@ class Preview
             }
         }
 
-        return str_contains($lower, 'url') || str_contains($lower, 'link') ? $values['suite_url'] : '['.$name.']';
+        // The names extensions give their own: replier_display_name,
+        // discussion_title, tag_name, unsubscribeLink…
+        return match (true) {
+            str_contains($lower, 'url') || str_contains($lower, 'link') => $values['post_url'],
+            str_contains($lower, 'title') => $values['discussion_title'],
+            str_contains($lower, 'name') || str_contains($lower, 'user') => $values['actor_name'],
+            str_contains($lower, 'forum') => $values['suite_name'],
+            default => '['.$name.']',
+        };
     }
 }

@@ -81,6 +81,11 @@ export default class HeraldListPage extends Page {
               out-rank .Button--primary on an anchor and paint the label the
               colour of its own background. */}
           <div className="HeraldActions">
+            {app.session.user?.isAdmin() ? (
+              <Button className="Button" icon="fas fa-envelope" onclick={() => m.route.set(app.route('herald.emails'))}>
+                {t('emails.nav')}
+              </Button>
+            ) : null}
             <Button className="Button" icon="fas fa-th-large" onclick={() => m.route.set(app.route('herald.new', { builder: 1 }))}>
               {t('list.create_builder')}
             </Button>

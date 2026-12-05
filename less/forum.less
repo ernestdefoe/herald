@@ -1701,3 +1701,446 @@
 .HeraldFofWidget .HeraldSignup {
   position: relative;
 }
+
+// ---- forum emails ----------------------------------------------------------
+// Rows and back links are anchors: themes recolour links with selectors like
+// `:root:not([data-theme^="dark"]) a:not(.Button)` (0,3,1), so every link rule
+// here starts with html:not(#x-hi) to out-rank them.
+
+html:not(#x-hi) .HeraldEmails-back {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--muted-color);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text-color);
+  }
+}
+
+.HeraldEmails-actions,
+.HeraldEmailEdit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  .Switch,
+  .Form-group {
+    margin: 0;
+  }
+
+  select.FormControl {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 36px;
+    line-height: 1.4;
+  }
+}
+
+.HeraldEmails-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+
+  input.FormControl {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  select.FormControl {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 36px;
+    line-height: 1.4;
+  }
+}
+
+.HeraldEmails-table {
+  border: 1px solid var(--control-bg);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  background: var(--body-bg);
+}
+
+.HeraldEmails-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+  border-top: 1px solid var(--control-bg);
+  font-size: 14px;
+
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &--head {
+    border-top: 0;
+    background: var(--control-bg);
+    color: var(--control-color);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
+html:not(#x-hi) a.HeraldEmails-row {
+  color: var(--text-color);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--control-bg);
+    color: var(--text-color);
+  }
+}
+
+.HeraldEmails-row--missing {
+  opacity: 0.65;
+}
+
+.HeraldEmails-group {
+  margin: 0;
+  padding: 14px 16px 6px;
+  border-top: 1px solid var(--control-bg);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-color);
+
+  span {
+    font-weight: 400;
+    color: var(--muted-color);
+  }
+}
+
+.HeraldEmails-name {
+  display: block;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.HeraldEmails-kind {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-color);
+}
+
+.HeraldEmails-status {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--control-bg);
+  color: var(--control-color);
+
+  &--customized {
+    background: var(--primary-color);
+    color: var(--body-bg);
+  }
+
+  &--updated {
+    background: var(--alert-bg, #fff2ae);
+    color: var(--alert-color, #ad6c00);
+  }
+}
+
+.HeraldEmails-empty {
+  color: var(--muted-color);
+}
+
+// The table becomes cards on a phone: a row scrolls nothing off the edge.
+@media @phone {
+  .HeraldEmails-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+
+    > span:nth-child(2),
+    > span:nth-child(4),
+    > span:nth-child(5) {
+      grid-column: 1;
+      font-size: 12px;
+      color: var(--muted-color);
+    }
+
+    > span:nth-child(3) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    &--head {
+      display: none;
+    }
+  }
+}
+
+.HeraldEmailEdit-notice {
+  margin-bottom: 14px;
+}
+
+.HeraldEmailEdit-switch {
+  margin-bottom: 12px;
+}
+
+.HeraldEmailEdit-switch .helpText,
+.HeraldBranding .Form-group .helpText {
+  margin: 4px 0 0;
+}
+
+.HeraldEmailEdit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--control-bg);
+}
+
+.HeraldEmailEdit-tab {
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted-color);
+  cursor: pointer;
+
+  &.active,
+  &:hover {
+    color: var(--text-color);
+  }
+
+  &.active {
+    border-bottom-color: var(--primary-color);
+  }
+}
+
+.HeraldEmailEdit-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px;
+  align-items: start;
+
+  @media @phone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.HeraldEmailEdit-form {
+  min-width: 0;
+
+  textarea.FormControl {
+    resize: vertical;
+  }
+}
+
+.HeraldEmailEdit-text label,
+.HeraldBranding-section legend,
+.HeraldBranding-section > label {
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.HeraldEmailEdit-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.HeraldEmailEdit-tag {
+  padding: 3px 9px;
+  border: 1px solid var(--control-bg);
+  border-radius: 999px;
+  background: var(--body-bg);
+  color: var(--control-color);
+  font-family: var(--font-family-monospace, monospace);
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--control-bg);
+    color: var(--text-color);
+  }
+}
+
+.HeraldEmailEdit-original {
+  overflow-wrap: anywhere;
+}
+
+.HeraldEmailEdit-start {
+  padding: 32px;
+  border: 1px dashed var(--control-bg);
+  border-radius: var(--border-radius);
+  text-align: center;
+}
+
+.HeraldEmailEdit-plain {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  border-radius: var(--border-radius);
+  background: var(--control-bg);
+  color: var(--control-color);
+  font-size: 13px;
+}
+
+.HeraldEmailEdit-preview {
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--border-radius);
+  background: var(--control-bg);
+  color: var(--control-color);
+}
+
+.HeraldEmailEdit-previewBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 6px;
+
+  strong {
+    margin-right: auto;
+    color: var(--text-color);
+  }
+
+  .Button.active {
+    background: var(--body-bg);
+    color: var(--text-color);
+  }
+}
+
+.HeraldEmailEdit-subject {
+  margin: 0 0 8px;
+  font-weight: 600;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+}
+
+.HeraldEmailEdit-frame {
+  display: block;
+  width: 100%;
+  height: 620px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+
+  &--phone {
+    width: 390px;
+    max-width: 100%;
+  }
+
+  // Roughly what mail apps do to a light email in dark mode.
+  &--dark {
+    filter: invert(0.92) hue-rotate(180deg);
+  }
+}
+
+.HeraldEmailEdit-historyEmpty {
+  display: block;
+  padding: 8px 15px;
+  color: var(--muted-color);
+}
+
+.HeraldCode {
+  font-family: var(--font-family-monospace, monospace);
+  font-size: 12px;
+}
+
+.HeraldBranding-section {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+}
+
+.HeraldBranding-logo,
+.HeraldBranding-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+
+  select.FormControl {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  input.FormControl {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  img {
+    max-height: 48px;
+    max-width: 160px;
+  }
+}
+
+.HeraldBranding-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(~"min(200px, 100%)", 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.HeraldBranding-color {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--control-bg);
+  border-radius: var(--border-radius);
+  font-weight: 400;
+  color: var(--text-color);
+  cursor: pointer;
+
+  input[type='color'] {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    flex-shrink: 0;
+  }
+
+  span {
+    min-width: 0;
+  }
+
+  code {
+    display: block;
+    font-size: 11px;
+    color: var(--muted-color);
+  }
+}
+
+.HeraldBranding-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(~"min(200px, 100%)", 1fr));
+  gap: 12px;
+}

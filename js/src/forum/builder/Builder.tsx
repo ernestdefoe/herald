@@ -16,6 +16,10 @@ interface BuilderAttrs {
   subject: () => string;
   preheader: () => string;
   onchange: (blocks: Block[]) => void;
+  /** The block types offered; all of them when left out. */
+  types?: readonly string[];
+  /** How to render the real email for the previews; a newsletter's by default. */
+  preview?: (blocks: Block[]) => Promise<string>;
 }
 
 const tb = (key: string, params: Record<string, any> = {}) => t(`builder.${key}`, params);
@@ -118,7 +122,7 @@ export default class Builder extends Component<BuilderAttrs> {
           <aside className="HeraldLibrary" aria-label={extractText(tb('library'))}>
             <h4 className="HeraldBuilder-heading">{tb('library')}</h4>
             <ul>
-              {TYPES.map((type) => (
+              {(this.attrs.types || TYPES).map((type) => (
                 <li key={type}>
                   <button
                     type="button"
@@ -605,13 +609,17 @@ export default class Builder extends Component<BuilderAttrs> {
   queuePreview(delay = 500) {
     clearTimeout(this.previewTimer);
     this.previewTimer = window.setTimeout(() => {
-      api<{ html: string }>('POST', '/preview', {
-        subject: this.attrs.subject(),
-        preheader: this.attrs.preheader(),
-        type: 'builder',
-        blocks: this.blocks,
-      }).then((preview) => {
-        this.html = preview.html;
+      const render = this.attrs.preview
+        ? this.attrs.preview(this.blocks)
+        : api<{ html: string }>('POST', '/preview', {
+            subject: this.attrs.subject(),
+            preheader: this.attrs.preheader(),
+            type: 'builder',
+            blocks: this.blocks,
+          }).then((preview) => preview.html);
+
+      render.then((html) => {
+        this.html = html;
         m.redraw();
       });
     }, delay);

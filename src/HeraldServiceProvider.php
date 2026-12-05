@@ -4,6 +4,7 @@ namespace ErnestDefoe\Herald;
 
 use ErnestDefoe\Herald\Emails\EmailRenderer;
 use ErnestDefoe\Herald\Emails\OverrideFinder;
+use ErnestDefoe\Herald\Emails\Overrides;
 use ErnestDefoe\Herald\Emails\TranslationLoader;
 use ErnestDefoe\Herald\Filter\CountFilter;
 use ErnestDefoe\Herald\Filter\FilterRegistry;
@@ -49,6 +50,7 @@ class HeraldServiceProvider extends AbstractServiceProvider
         $this->container->singleton('herald.emails', fn () => []);
         $this->container->singleton('herald.email_values', fn () => []);
         $this->container->singleton(EmailRenderer::class);
+        $this->container->singleton(Overrides::class);
 
         $this->container->singleton(TagRegistry::class, fn (Container $c) => new TagRegistry($c, $c->make('herald.tags')));
         $this->container->singleton(FilterRegistry::class, fn (Container $c) => new FilterRegistry($c, $c->make('herald.filters')));

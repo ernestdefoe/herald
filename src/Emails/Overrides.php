@@ -48,10 +48,24 @@ class Overrides
         return $views ? ($views[$locale] ?? $views[explode('_', $locale)[0]] ?? $views[''] ?? null) : null;
     }
 
+    /** @var array{0: array<string, mixed>|null}|null branding being previewed, unsaved */
+    private ?array $preview = null;
+
     /** @return array<string, mixed>|null */
     public function brand(): ?array
     {
-        return $this->map()['brand'];
+        return $this->preview ? $this->preview[0] : $this->map()['brand'];
+    }
+
+    /**
+     * For the rest of this request, frame emails with this branding (null:
+     * none), so the branding screen previews what it has not saved yet.
+     *
+     * @param array<string, mixed>|null $brand
+     */
+    public function previewBrand(?array $brand): void
+    {
+        $this->preview = [$brand];
     }
 
     /**

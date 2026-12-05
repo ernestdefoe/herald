@@ -281,6 +281,10 @@ class EmailTemplateResource extends AbstractDatabaseResource
             throw new NotFoundException();
         }
 
+        if (array_key_exists('brandEnabled', $body)) {
+            $this->overrides->previewBrand(! empty($body['brandEnabled']) ? $this->brand->normalise((array) ($body['brand'] ?? [])) : null);
+        }
+
         $locale = is_string($body['locale'] ?? null) && preg_match('/^[a-z]{2,3}(_[A-Za-z]{2,4})?$/', $body['locale']) ? $body['locale'] : '';
         $texts = $this->wording->normalise($email, $body['texts'] ?? null, $locale);
         $blocks = ! empty($body['blocks']) && $email['views'] ? $this->blocks->normalise($body['blocks'], self::BLOCK_TYPES) : null;

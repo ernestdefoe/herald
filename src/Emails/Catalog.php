@@ -118,9 +118,10 @@ class Catalog
         // 2. Wording-only emails, and the shared parts.
         foreach ($texts as $group => $strings) {
             $extension = str_starts_with($group, 'core.') ? 'core' : explode('.', $group)[0];
-            $kind = in_array($group, self::SHARED, true) ? 'shared' : 'text';
+            // `<ns>.email` itself holds loose pieces (a greeting, a footer line).
+            $kind = in_array($group, self::SHARED, true) || substr_count($group, '.') === 1 ? 'shared' : 'text';
             $email = $this->make('text:'.$group, $kind, $extension, null, $strings);
-            $email['title'] = $kind === 'shared' ? $group : $this->title($strings, $group);
+            $email['title'] = $kind === 'shared' ? mb_strimwidth(implode(' · ', array_slice($strings, 0, 3)), 0, 120, '…') : $this->title($strings, $group);
             $emails[$email['key']] = $email;
         }
 

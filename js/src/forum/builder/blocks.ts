@@ -6,11 +6,24 @@ import type { Block } from '../util';
  * shows. Every label comes from the locale file, keyed by these names.
  */
 
-export type FieldKind = 'text' | 'markup' | 'url' | 'image' | 'color' | 'select' | 'number' | 'toggle' | 'tags' | 'links' | 'social';
+export type FieldKind = 'text' | 'code' | 'markup' | 'url' | 'image' | 'color' | 'select' | 'number' | 'toggle' | 'tags' | 'links' | 'social';
 
 export type Field = { key: string; kind: FieldKind; options?: string[]; min?: number; max?: number; help?: boolean };
 
-export const TYPES = ['hero', 'text', 'image', 'imageText', 'button', 'buttons', 'divider', 'spacer', 'social', 'discussions', 'signoff'] as const;
+export const TYPES = [
+  'hero',
+  'text',
+  'image',
+  'imageText',
+  'button',
+  'buttons',
+  'divider',
+  'spacer',
+  'social',
+  'discussions',
+  'signoff',
+  'html',
+] as const;
 
 export const ICONS: Record<string, string> = {
   hero: 'fas fa-heading',
@@ -24,6 +37,7 @@ export const ICONS: Record<string, string> = {
   social: 'fas fa-share-alt',
   discussions: 'far fa-comments',
   signoff: 'fas fa-signature',
+  html: 'fas fa-code',
 };
 
 const align = (...options: string[]): Field => ({ key: 'align', kind: 'select', options });
@@ -75,6 +89,7 @@ export const FIELDS: Record<string, Field[]> = {
     { key: 'text', kind: 'markup' },
     { key: 'name', kind: 'text' },
   ],
+  html: [{ key: 'html', kind: 'code', help: true }],
 };
 
 const DEFAULTS: Record<string, Record<string, any>> = {
@@ -89,6 +104,7 @@ const DEFAULTS: Record<string, Record<string, any>> = {
   social: { items: [{ network: 'website', url: '{suite_url}' }], align: 'center' },
   discussions: { heading: '', tags: [], children: true, sort: 'active', limit: 5, layout: 'compact', skipEarlier: false },
   signoff: { text: '', name: '' },
+  html: { html: '' },
 };
 
 export function uid(): string {
@@ -126,6 +142,7 @@ export function problems(blocks: Block[], subject: string): { id: string | null;
     if (((b.type === 'image' || b.type === 'imageText') && d.src && !d.alt) || (b.type === 'hero' && d.image && !d.alt)) add('no_alt');
     if ((b.type === 'text' || b.type === 'signoff') && !String(d.text || '').trim() && !d.name) add('empty_text');
     if (b.type === 'hero' && !d.title && !d.text && !d.image) add('empty_hero');
+    if (b.type === 'html' && !String(d.html || '').trim()) add('empty_text');
     if (b.type === 'button' && (!d.label || !d.url)) add('button_incomplete');
     if ((b.type === 'hero' && !!d.label !== !!d.url) || (b.type === 'buttons' && d.items.some((i: any) => !i.label || !i.url)))
       add('button_incomplete');
