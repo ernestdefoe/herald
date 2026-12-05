@@ -102,9 +102,11 @@ return [
     (new Extend\ApiResource(Resource\UserResource::class))
         ->fields(fn () => [
             Schema\Boolean::make('heraldSubscribed')
-                ->visible(fn (User $user, Context $context) => $context->getActor()->id === $user->id)
+                // Only in the member's own /api/users/{id} (the Settings page
+                // asks for it), not in the copy of them every page carries:
+                // it is a lookup in Herald's own table (OptOut).
+                ->visible(fn (User $user, Context $context) => $context->getActor()->id === $user->id && ($context->showing(Resource\UserResource::class) || $context->updating(Resource\UserResource::class)))
                 ->writable(fn (User $user, Context $context) => $context->getActor()->id === $user->id)
-                // Herald's own table (OptOut), read only on the member's own profile.
                 ->get(fn (User $user) => OptOut::subscribed($user->id))
                 ->set(fn () => null)
                 ->save(fn (User $user, $value) => OptOut::set($user->id, (bool) $value)),

@@ -50,7 +50,7 @@ class OptOut extends AbstractModel
      */
     public static function constrain(Builder|QueryBuilder $query, bool $subscribed, string $userIdColumn = 'users.id'): void
     {
-        $exists = fn ($sub) => $sub->selectRaw('1')->from('herald_optouts')->whereColumn('herald_optouts.user_id', $userIdColumn);
+        $exists = fn ($sub) => $sub->select('herald_optouts.user_id')->from('herald_optouts')->whereColumn('herald_optouts.user_id', $userIdColumn);
 
         $subscribed ? $query->whereNotExists($exists) : $query->whereExists($exists);
     }

@@ -2,10 +2,8 @@
 
 namespace ErnestDefoe\Herald\Api;
 
-use Carbon\Carbon;
 use ErnestDefoe\Herald\Builder\Blocks;
 use ErnestDefoe\Herald\Mailing;
-use Flarum\Foundation\ValidationException;
 use Flarum\User\User;
 use Illuminate\Support\Arr;
 use Psr\Http\Message\ServerRequestInterface;
@@ -40,47 +38,6 @@ abstract class Action
     protected function filters(mixed $filters): array
     {
         return is_array($filters) ? $filters : [];
-    }
-
-    /**
-     * @throws ValidationException
-     */
-    protected function fill(Mailing $mailing, array $body, User $actor): void
-    {
-        if (array_key_exists('subject', $body)) {
-            $subject = trim((string) $body['subject']);
-
-            if (mb_strlen($subject) > 255) {
-                throw new ValidationException(['subject' => $this->translator->trans('ernestdefoe-herald.forum.errors.subject_too_long')]);
-            }
-
-            $mailing->subject = $subject;
-        }
-
-        if (array_key_exists('content', $body)) {
-            $mailing->setSource((string) $body['content'], $actor);
-        }
-
-        if (in_array($body['type'] ?? null, [Mailing::EDITOR, Mailing::BUILDER], true)) {
-            $mailing->type = $body['type'];
-        }
-
-        if (array_key_exists('blocks', $body)) {
-            $mailing->blocks = $body['blocks'] === null ? null : $this->blocks->normalise($body['blocks']);
-        }
-
-        if (array_key_exists('preheader', $body)) {
-            $preheader = mb_substr(trim((string) preg_replace('/[\x00-\x1F\x7F]/u', ' ', (string) $body['preheader'])), 0, 255);
-            $mailing->preheader = $preheader === '' ? null : $preheader;
-        }
-
-        if (array_key_exists('filters', $body)) {
-            $mailing->filters = $this->filters($body['filters']);
-        }
-
-        if (array_key_exists('archived', $body) && $mailing->is_template) {
-            $mailing->archived_at = $body['archived'] ? ($mailing->archived_at ?? Carbon::now()) : null;
-        }
     }
 
     /**

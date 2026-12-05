@@ -30,6 +30,8 @@ class TagRegistry
     public function __construct(
         private Container $container,
         private array $providers,
+        private Token $token,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -110,8 +112,8 @@ class TagRegistry
             }
         }
 
-        $unsubscribe = $this->container->make(Token::class)->subscriberUrl($subscriber);
-        $values['member_name'] = $this->container->make(TranslatorInterface::class)->trans('ernestdefoe-herald.email.guest_name');
+        $unsubscribe = $this->token->subscriberUrl($subscriber);
+        $values['member_name'] = $this->translator->trans('ernestdefoe-herald.email.guest_name');
         $values['unsubscribe_url'] = $unsubscribe;
         $values['settings_url'] = $unsubscribe;
 

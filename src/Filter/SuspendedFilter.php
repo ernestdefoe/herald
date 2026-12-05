@@ -3,7 +3,7 @@
 namespace ErnestDefoe\Herald\Filter;
 
 use Carbon\Carbon;
-use Illuminate\Database\ConnectionInterface;
+use Flarum\Extension\ExtensionManager;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -14,9 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class SuspendedFilter implements Filter
 {
-    private ?bool $hasColumn = null;
-
-    public function __construct(private ConnectionInterface $db)
+    public function __construct(private ExtensionManager $extensions)
     {
     }
 
@@ -27,15 +25,10 @@ class SuspendedFilter implements Filter
 
     public function apply(Builder $query, array $config): void
     {
-        if (! empty($config['include']) || ! $this->hasColumn()) {
+        if (! empty($config['include']) || ! $this->extensions->isEnabled('flarum-suspend')) {
             return;
         }
 
         $query->where(fn ($q) => $q->whereNull('users.suspended_until')->orWhere('users.suspended_until', '<', Carbon::now()));
-    }
-
-    private function hasColumn(): bool
-    {
-        return $this->hasColumn ??= $this->db->getSchemaBuilder()->hasColumn('users', 'suspended_until');
     }
 }

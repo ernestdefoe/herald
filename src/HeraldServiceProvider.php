@@ -24,6 +24,7 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\View\View;
 use Symfony\Component\Translation\MessageCatalogueInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class HeraldServiceProvider extends AbstractServiceProvider
 {
@@ -52,7 +53,7 @@ class HeraldServiceProvider extends AbstractServiceProvider
         $this->container->singleton(Overrides::class);
         $this->container->singleton(TranslationLoader::class);
 
-        $this->container->singleton(TagRegistry::class, fn (Container $c) => new TagRegistry($c, $c->make('herald.tags')));
+        $this->container->singleton(TagRegistry::class, fn (Container $c) => new TagRegistry($c, $c->make('herald.tags'), $c->make(Unsubscribe\Token::class), $c->make(TranslatorInterface::class)));
         $this->container->singleton(FilterRegistry::class, fn (Container $c) => new FilterRegistry($c, $c->make('herald.filters')));
     }
 
@@ -79,6 +80,9 @@ class HeraldServiceProvider extends AbstractServiceProvider
         $finder = new OverrideFinder($views->getFinder(), fn (string $name) => $container->make(EmailRenderer::class)->resolve($name));
         $views->setFinder($finder);
 
+        // For every view, because an overridden email keeps its extension's
+        // view NAME (that is how core's mail composer still finds it); the
+        // check is on the file path, so other views cost one comparison.
         $views->composer('*', function (View $view) use ($container, $finder) {
             if (EmailRenderer::owns($view->getPath())) {
                 $renderer = $container->make(EmailRenderer::class);

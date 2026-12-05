@@ -54,7 +54,8 @@
             "optional-dependencies": [
                 "flarum/tags",
                 "ernestdefoe/bespoke",
-                "fof/forum-widgets-core"
+                "fof/forum-widgets-core",
+                "flarum/suspend"
             ]
         },
         "flarum-cli": {
@@ -90,6 +91,7 @@
     "suggest": {
         "flarum/tags": "Latest-discussions blocks and filters by tag",
         "ernestdefoe/bespoke": "Place the signup widget in Bespoke's layout",
-        "fof/forum-widgets-core": "Place the signup widget with FoF Forum Widgets"
+        "fof/forum-widgets-core": "Place the signup widget with FoF Forum Widgets",
+        "flarum/suspend": "Leave suspended members out of a mailing's audience"
     }
 }

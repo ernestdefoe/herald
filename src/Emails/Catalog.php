@@ -353,7 +353,14 @@ class Catalog
         return null;
     }
 
-    /** A static method with no parameters, or a class constant, that names the key's middle part. */
+    /**
+     * A static method with no parameters, or a class constant, that names the
+     * key's middle part. Calling it is how about 30 notifications on a
+     * 61-extension forum get their wording matched (curio, gauntlet,
+     * moments…); only public static methods with no required parameters are
+     * called, and only when the catalogue is built (the admin screens, and the
+     * override map right after a save).
+     */
     private function staticPart(ReflectionClass $reflection, string $name, bool $call): ?string
     {
         if ($call) {

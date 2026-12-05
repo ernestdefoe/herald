@@ -143,7 +143,6 @@ class EmailRenderer
         return $this->views->make('ernestdefoe-herald::email.forum_plain', ['heraldText' => $text] + $data)->render();
     }
 
-    /** Every block saved through Blocks has these; anything else came from somewhere else. */
     /**
      * The branded layout with its CSS inlined, for clients that drop <style>.
      * Should the inliner ever fail, the email goes out as rendered: it still
@@ -160,6 +159,7 @@ class EmailRenderer
         }
     }
 
+    /** Every block saved through Blocks has these; anything else came from somewhere else. */
     private static function wellFormed(mixed $blocks): bool
     {
         if (! is_array($blocks) || ! array_is_list($blocks)) {

@@ -48,7 +48,9 @@ class PreviewMailing extends Action
             $mailing->id = 0;
             $mailing->updated_at = Carbon::now();
             $mailing->subject = trim((string) ($body['subject'] ?? ''));
-            $this->fill($mailing, array_intersect_key($body, array_flip(['type', 'blocks', 'preheader'])), $actor);
+            $mailing->type = in_array($body['type'] ?? null, [Mailing::EDITOR, Mailing::BUILDER], true) ? $body['type'] : Mailing::EDITOR;
+            $mailing->blocks = isset($body['blocks']) ? $this->blocks->normalise($body['blocks']) : null;
+            $mailing->preheader = mb_substr(trim((string) preg_replace('/[\x00-\x1F\x7F]/u', ' ', (string) ($body['preheader'] ?? ''))), 0, 255) ?: null;
 
             if (! $mailing->isBuilt()) {
                 $mailing->setSource((string) ($body['content'] ?? ''), $actor);
@@ -60,6 +62,12 @@ class PreviewMailing extends Action
 
         $template = $this->renderer->template($mailing, $this->locale->for($as), false, true);
         $values = $this->tags->values(collect([$as]))[$as->id] ?? [];
+
+        // Previewing as someone else shows their details, never their own
+        // unsubscribe link: that link works without signing in.
+        if ($as->id !== $actor->id) {
+            $values['unsubscribe_url'] = '#unsubscribe';
+        }
 
         return [
             'subject' => $this->personaliser->text($template->subject, $values),

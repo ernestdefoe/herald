@@ -38,7 +38,17 @@ app.initializers.add('ernestdefoe/herald', () => {
   extend('flarum/forum/components/SettingsPage', 'settingsItems', function (this: any, items: ItemList<any>) {
     const user = this.user;
 
-    if (!user || user.attribute('heraldSubscribed') === undefined) return;
+    if (!user || user !== app.session.user) return;
+
+    // Not in the copy of the member every page carries: ask once, here.
+    if (user.attribute('heraldSubscribed') === undefined) {
+      if (!this.heraldAsked) {
+        this.heraldAsked = true;
+        app.store.find('users', user.id()!).then(() => m.redraw());
+      }
+
+      return;
+    }
 
     items.add(
       'herald',

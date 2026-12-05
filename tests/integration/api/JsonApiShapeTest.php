@@ -63,4 +63,21 @@ class JsonApiShapeTest extends TestCase
         $none = $this->body($this->send($this->request('GET', '/api/herald-subscribers', ['authenticatedAs' => 1])->withQueryParams(['herald_q' => 'example'])));
         $this->assertSame([], $none['data'], 'the search matches the start of the address');
     }
+
+    #[Test]
+    public function an_ordinary_page_does_not_look_up_the_members_opt_out(): void
+    {
+        $queries = [];
+        $this->app()->getContainer()->make(\Illuminate\Database\ConnectionInterface::class)->listen(function ($query) use (&$queries) {
+            $queries[] = $query->sql;
+        });
+
+        $this->assertSame(200, $this->send($this->request('GET', '/api', ['authenticatedAs' => 2]))->getStatusCode());
+        $this->assertSame(200, $this->send($this->request('GET', '/api/discussions', ['authenticatedAs' => 2]))->getStatusCode());
+        // (The wording loader runs only when translations are rebuilt, as on this cold test forum.)
+        $this->assertSame([], array_values(array_filter($queries, fn ($sql) => str_contains($sql, 'herald_optouts'))));
+
+        $own = json_decode((string) $this->send($this->request('GET', '/api/users/2', ['authenticatedAs' => 2]))->getBody(), true);
+        $this->assertTrue($own['data']['attributes']['heraldSubscribed'], 'the Settings page still gets it');
+    }
 }

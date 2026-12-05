@@ -10,6 +10,7 @@ use Flarum\Locale\Translator;
 use Flarum\Mail\SafeSubstitution;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\HtmlString;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TijsVerkoyen\CssToInlineStyles\CssToInlineStyles;
@@ -28,6 +29,7 @@ class Renderer
 
     public function __construct(
         private Factory $views,
+        private Filesystem $files,
         private TranslatorInterface $translator,
         private SettingsRepositoryInterface $settings,
         private UrlGenerator $url,
@@ -102,7 +104,7 @@ class Renderer
         $html = SafeSubstitution::restore($html);
         $text = SafeSubstitution::restore($text, escape: false);
 
-        $html = (new CssToInlineStyles())->convert($html, (string) file_get_contents(__DIR__.'/../../views/email/content.css'));
+        $html = (new CssToInlineStyles())->convert($html, $this->files->get(__DIR__.'/../../views/email/content.css'));
 
         return new Template($mailing->subject, $html, trim($text)."\n");
     }
