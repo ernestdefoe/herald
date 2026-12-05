@@ -123,8 +123,9 @@ class Catalog
             }
 
             $reflection = new ReflectionClass($class);
-            $group = $this->subjectGroup($reflection);
-            $email = $this->make('notification:'.$class::getType(), 'notification', $this->owner((string) $reflection->getFileName()), $this->blueprintViews($reflection), $group ? ($texts[$group] ?? []) : []);
+            $views = $this->blueprintViews($reflection);
+            $group = $this->subjectGroup($reflection, $views, $texts);
+            $email = $this->make('notification:'.$class::getType(), 'notification', $this->owner((string) $reflection->getFileName()), $views, $group ? ($texts[$group] ?? []) : []);
             $email['title'] = $this->title($email['texts'], $class::getType());
             $emails[$email['key']] = $email;
 
@@ -316,13 +317,72 @@ class Catalog
             : null;
     }
 
-    /** The text group a blueprint's subject comes from, read from its source. */
-    private function subjectGroup(ReflectionClass $reflection): ?string
+    /**
+     * The wording group a blueprint's email uses, best effort, in order:
+     * a literal subject key in its source ('ns.email.x.subject'); one built
+     * from a static method or constant ('ns.email.'.static::key().'.subject');
+     * the first group its own HTML view translates.
+     *
+     * @param array{html: string, text: string}|null $views
+     * @param array<string, array<string, string>> $texts
+     */
+    private function subjectGroup(ReflectionClass $reflection, ?array $views, array $texts): ?string
     {
-        $file = (string) $reflection->getFileName();
-        $source = $file !== '' && $this->files->isReadable($file) ? $this->files->get($file) : '';
+        $source = $this->source((string) $reflection->getFileName());
 
-        return preg_match("/['\"]([a-z0-9_-]+\\.email\\.[A-Za-z0-9_-]+)\\.[A-Za-z0-9_.-]*subject['\"]/", $source, $m) ? $m[1] : null;
+        if (preg_match("/['\"]([a-z0-9_-]+\\.email\\.[A-Za-z0-9_-]+)\\.[A-Za-z0-9_.-]*subject['\"]/", $source, $m)) {
+            return $m[1];
+        }
+
+        if (preg_match("/['\"]([a-z0-9_-]+\\.email\\.)['\"]\\s*\\.\\s*(?:static|self)::(\\w+)(\\(\\))?\\s*\\.\\s*['\"]\\.[A-Za-z0-9_.-]*subject['\"]/", $source, $m)) {
+            $part = $this->staticPart($reflection, $m[2], ! empty($m[3]));
+
+            if ($part !== null && isset($texts[$m[1].$part])) {
+                return $m[1].$part;
+            }
+        }
+
+        if ($views && preg_match_all('/[\'"]([a-z0-9_-]+\\.email\\.[A-Za-z0-9_-]+)\\./', $this->source($this->viewPath($views['html'])), $all)) {
+            foreach ($all[1] as $group) {
+                if (isset($texts[$group])) {
+                    return $group;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** A static method with no parameters, or a class constant, that names the key's middle part. */
+    private function staticPart(ReflectionClass $reflection, string $name, bool $call): ?string
+    {
+        if ($call) {
+            if (! $reflection->hasMethod($name)) {
+                return null;
+            }
+
+            $method = $reflection->getMethod($name);
+
+            return $method->isStatic() && $method->isPublic() && $method->getNumberOfRequiredParameters() === 0 && is_string($value = $method->invoke(null)) ? $value : null;
+        }
+
+        return $reflection->hasConstant($name) && is_string($value = $reflection->getConstant($name)) ? $value : null;
+    }
+
+    private function viewPath(string $view): string
+    {
+        $finder = $this->views->getFinder();
+
+        try {
+            return $finder instanceof OverrideFinder ? $finder->original($view) : $finder->find($view);
+        } catch (\InvalidArgumentException) {
+            return ''; // the view isn't there; nothing to read
+        }
+    }
+
+    private function source(string $file): string
+    {
+        return $file !== '' && $this->files->isReadable($file) ? $this->files->get($file) : '';
     }
 
     /** @param array<string, string> $texts */
