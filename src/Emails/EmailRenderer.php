@@ -226,5 +226,4 @@ class EmailRenderer
             'heraldInline' => $this->inline(...),
         ];
     }
-
 }

@@ -3,13 +3,13 @@
 namespace ErnestDefoe\Herald\Emails;
 
 use Flarum\Extension\ExtensionManager;
-use Illuminate\Filesystem\Filesystem;
 use Flarum\Locale\LocaleManager;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\Notification\MailableInterface;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\View\FileViewFinder;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
