@@ -16,7 +16,8 @@ use Illuminate\Contracts\Filesystem\Factory;
  */
 class Url
 {
-    private const URL_TAGS = ['suite_url', 'settings_url', 'unsubscribe_url', 'board_url'];
+    /** Newsletter tags, then the ones forum emails fill from the notification. */
+    public const URL_TAGS = ['suite_url', 'settings_url', 'unsubscribe_url', 'board_url', 'actor_url', 'discussion_url', 'post_url'];
 
     private ?string $assets = null;
 

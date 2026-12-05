@@ -1,0 +1,8 @@
+herald-test:
+  email:
+    ping:
+      subject: "{username} pinged you in {title}"
+      html:
+        body: "**{username}** pinged you in {title}."
+      plain:
+        body: "{username} pinged you in {title}."

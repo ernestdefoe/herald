@@ -25,7 +25,11 @@ return [
         ->css(__DIR__.'/less/forum.less')
         ->route('/herald', 'herald')
         ->route('/herald/new', 'herald.new')
-        ->route('/herald/{id:\d+}', 'herald.edit'),
+        ->route('/herald/{id:\d+}', 'herald.edit')
+        // Every email the forum sends (admins only).
+        ->route('/herald/emails', 'herald.emails')
+        ->route('/herald/emails/edit', 'herald.emails.edit')
+        ->route('/herald/branding', 'herald.branding'),
 
     (new Extend\Frontend('admin'))
         ->js(__DIR__.'/js/dist/admin.js')
@@ -38,6 +42,8 @@ return [
 
     (new Extend\ServiceProvider())
         ->register(HeraldServiceProvider::class),
+
+    new Extend\ApiResource(Api\EmailTemplateResource::class),
 
     (new Extend\Routes('api'))
         ->get('/herald/meta', 'herald.meta', Api\Meta::class)

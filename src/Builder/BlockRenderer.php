@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\Herald\Builder;
 
+use ErnestDefoe\Herald\Mail\PlainText;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -25,6 +26,7 @@ class BlockRenderer
     public function __construct(
         private Markup $markup,
         private TranslatorInterface $translator,
+        private PlainText $plainText,
     ) {
     }
 
@@ -69,7 +71,7 @@ class BlockRenderer
             $d = $block['data'];
 
             $part = match ($block['type']) {
-                'hero' => $this->lines([$d['title'] ? mb_strtoupper($d['title']) : '', $this->markup->text($d['text'], $base), $this->linkText($d['label'], $d['url'], $base)]),
+                'hero' => $this->lines([$d['title'] ? $this->upper($d['title']) : '', $this->markup->text($d['text'], $base), $this->linkText($d['label'], $d['url'], $base)]),
                 'text', 'signoff' => $this->lines([$this->markup->text($d['text'], $base), $d['name'] ?? '']),
                 'image' => $d['alt'] !== '' && $d['link'] !== '' ? $d['alt'].' ('.$this->markup->absolute($d['link'], $base).')' : '',
                 'imageText' => $this->lines([$d['title'], $this->markup->text($d['text'], $base), $d['link'] !== '' ? $this->markup->absolute($d['link'], $base) : '']),
@@ -78,6 +80,7 @@ class BlockRenderer
                 'divider' => '----------',
                 'social' => $this->lines(array_map(fn ($i) => $this->network($i['network']).': '.$this->markup->absolute($i['url'], $base), array_filter($d['items'], fn ($i) => $i['url'] !== ''))),
                 'discussions' => $this->discussionsText($d, $lists[$block['id']] ?? []),
+                'html' => $this->plainText->fromHtml($d['html']),
                 default => '',
             };
 
@@ -107,6 +110,8 @@ class BlockRenderer
             'discussions' => $this->discussions($d, $list, $accent, $preview),
             'signoff' => $this->markup->html($d['text'], $p, $accent, $base)
                 .($d['name'] !== '' ? '<p style="margin:0;font-size:16px;font-weight:600;color:'.self::HEADING.';">'.$this->e($d['name']).'</p>' : ''),
+            // Cleaned when it was saved; see Html.
+            'html' => $d['html'],
             default => '',
         };
     }
@@ -229,7 +234,7 @@ class BlockRenderer
 
     private function discussionsText(array $d, array $list): string
     {
-        return $list ? $this->lines([$d['heading'] !== '' ? mb_strtoupper($d['heading']) : '', $this->discussionListText($list)]) : '';
+        return $list ? $this->lines([$d['heading'] !== '' ? $this->upper($d['heading']) : '', $this->discussionListText($list)]) : '';
     }
 
     private function meta(array $row): string
@@ -247,6 +252,18 @@ class BlockRenderer
     private function network(string $network): string
     {
         return $this->translator->trans('ernestdefoe-herald.forum.builder.networks.'.$network);
+    }
+
+    /**
+     * A plain-text heading in capitals, leaving quick tags alone: "{actor_name}"
+     * upper-cased is a tag nothing fills, delivered as typed.
+     */
+    private function upper(string $text): string
+    {
+        return implode('', array_map(
+            fn (string $part) => preg_match('/^\{[a-z_]+\}$/', $part) ? $part : mb_strtoupper($part),
+            preg_split('/(\{[a-z_]+\})/', $text, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: []
+        ));
     }
 
     private function lines(array $lines): string

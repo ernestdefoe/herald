@@ -37,22 +37,27 @@ class Blocks
         'social' => ['items' => 'social:14', 'align' => 'enum:center,left,right'],
         'discussions' => ['heading' => 'text:120', 'tags' => 'ids:30', 'children' => 'bool', 'sort' => 'enum:newest,active,trending', 'limit' => 'int:1:10:5', 'layout' => 'enum:compact,excerpt', 'skipEarlier' => 'bool'],
         'signoff' => ['text' => 'markup:1000', 'name' => 'text:120'],
+        // HTML an admin writes by hand, cleaned on save by Html (an allow-list).
+        'html' => ['html' => 'html:20000'],
     ];
 
     public const STYLE = ['padding' => 'int:0:64:16', 'background' => 'color', 'hideOnMobile' => 'bool'];
 
     public function __construct(
         private Url $url,
+        private Html $html,
         private TranslatorInterface $translator,
     ) {
     }
 
     /**
+     * @param list<string>|null $types the block types allowed here; null for all
+     *
      * @return list<array<string, mixed>>
      *
      * @throws ValidationException
      */
-    public function normalise(mixed $blocks): array
+    public function normalise(mixed $blocks, ?array $types = null): array
     {
         if (! is_array($blocks) || ! array_is_list($blocks) || count($blocks) > self::MAX_BLOCKS) {
             throw $this->invalid();
@@ -64,7 +69,7 @@ class Blocks
         foreach ($blocks as $block) {
             $type = is_array($block) ? ($block['type'] ?? null) : null;
 
-            if (! is_string($type) || ! isset(self::FIELDS[$type])) {
+            if (! is_string($type) || ! isset(self::FIELDS[$type]) || ($types !== null && ! in_array($type, $types, true))) {
                 throw $this->invalid();
             }
 
@@ -117,6 +122,7 @@ class Blocks
             'color' => is_string($value) && preg_match('/^#[0-9a-f]{6}$/i', $value) ? strtolower($value) : '',
             'url' => $this->url->link($value),
             'image' => $this->url->image($value),
+            'html' => $this->html->clean(is_string($value) ? mb_substr($value, 0, (int) $parts[1]) : ''),
             'ids' => array_slice(array_values(array_unique(array_filter(array_map('intval', is_array($value) ? $value : [])))), 0, (int) $parts[1]),
             'links' => $this->items($value, (int) $parts[1], fn ($item) => [
                 'label' => $this->text($item['label'] ?? '', 60, false),

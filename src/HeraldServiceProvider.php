@@ -12,9 +12,18 @@ use ErnestDefoe\Herald\Tag\LinkTags;
 use ErnestDefoe\Herald\Tag\MemberTags;
 use ErnestDefoe\Herald\Tag\SuiteTags;
 use ErnestDefoe\Herald\Tag\TagRegistry;
+use ErnestDefoe\Herald\Emails\EmailRenderer;
+use ErnestDefoe\Herald\Emails\OverrideFinder;
+use ErnestDefoe\Herald\Emails\TranslationLoader;
 use Flarum\Formatter\Formatter;
 use Flarum\Foundation\AbstractServiceProvider;
+use Flarum\Locale\LocaleManager;
+use Flarum\Locale\Translator;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\View\FileViewFinder;
+use Illuminate\View\View;
+use Symfony\Component\Translation\MessageCatalogueInterface;
 
 class HeraldServiceProvider extends AbstractServiceProvider
 {
@@ -35,12 +44,67 @@ class HeraldServiceProvider extends AbstractServiceProvider
             SuspendedFilter::class,
         ]);
 
+        // Forum emails other extensions describe (Extend\Herald::email()), and
+        // the values they give their own quick tags.
+        $this->container->singleton('herald.emails', fn () => []);
+        $this->container->singleton('herald.email_values', fn () => []);
+        $this->container->singleton(EmailRenderer::class);
+
         $this->container->singleton(TagRegistry::class, fn (Container $c) => new TagRegistry($c, $c->make('herald.tags')));
         $this->container->singleton(FilterRegistry::class, fn (Container $c) => new FilterRegistry($c, $c->make('herald.filters')));
     }
 
-    public function boot(Formatter $formatter): void
+    public function boot(Formatter $formatter, Factory $views): void
     {
         Mailing::setFormatter($formatter);
+
+        $this->overrideEmailViews($views);
+        $this->container->booted(fn () => $this->addEmailWording());
+    }
+
+    /**
+     * Redesigned emails and the branded layout: the view finder sends their
+     * names to Herald's views (see OverrideFinder). Everything is resolved on
+     * first use, so a request that sends no mail builds nothing.
+     */
+    private function overrideEmailViews(Factory $views): void
+    {
+        $finder = $views->getFinder();
+
+        if (! $finder instanceof FileViewFinder || $finder instanceof OverrideFinder) {
+            return;
+        }
+
+        $container = $this->container;
+        $finder = OverrideFinder::wrap($finder, fn (string $name) => $container->make(EmailRenderer::class)->resolve($name));
+        $views->setFinder($finder);
+
+        $views->composer('*', function (View $view) use ($container, $finder) {
+            if (EmailRenderer::owns($view->getPath())) {
+                $renderer = $container->make(EmailRenderer::class);
+                $renderer->setFinder($finder);
+                $renderer->compose($view);
+            }
+        });
+    }
+
+    /**
+     * Admins' wording, as the last translation source of every language so it
+     * wins. After boot, when every extension has added its own.
+     */
+    private function addEmailWording(): void
+    {
+        $locales = $this->container->make(LocaleManager::class);
+        $translator = $this->container->make('translator');
+
+        if (! $translator instanceof Translator) {
+            return;
+        }
+
+        $translator->addLoader(TranslationLoader::FORMAT, $this->container->make(TranslationLoader::class));
+
+        foreach (array_unique(['en', ...array_keys($locales->getLocales())]) as $locale) {
+            $translator->addResource(TranslationLoader::FORMAT, 'herald', (string) $locale, 'messages'.MessageCatalogueInterface::INTL_DOMAIN_SUFFIX);
+        }
     }
 }

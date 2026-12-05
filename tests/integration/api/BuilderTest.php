@@ -42,8 +42,33 @@ class BuilderTest extends TestCase
     #[Test]
     public function an_unknown_block_type_is_refused()
     {
-        $this->create([$this->block('html', ['html' => '<script>alert(1)</script>'])], 422);
+        $this->create([$this->block('iframe', ['src' => 'https://example.com'])], 422);
         $this->create([['type' => 'text', 'data' => []], 'not a block'], 422);
+    }
+
+    #[Test]
+    public function the_html_block_keeps_email_html_and_drops_everything_that_runs()
+    {
+        $html = $this->create([$this->block('html', ['html' => implode('', [
+            '<table role="presentation" width="100%"><tr><td bgcolor="#ffeeaa" style="padding:8px;color:#333">',
+            '<a href="{post_url}" onclick="evil()">Read</a> <a href="javascript:alert(1)">x</a> <a href="https://ok.example/">ok</a>',
+            '<img src="http://insecure.example/a.png"><img src="https://cdn.example/a.png" alt="A" onerror="evil()">',
+            '<script>alert(1)</script><style>body{}</style><iframe src="https://evil.example"></iframe>',
+            '<p style="background:url(https://track.example/p.gif)">bg</p><form><input name="pw"></form><!-- note -->',
+            '<custom-tag>kept text</custom-tag>',
+            '</td></tr></table>',
+        ])])])['data']['blocks'][0]['data']['html'];
+
+        $this->assertStringContainsString('<td bgcolor="#ffeeaa" style="padding:8px;color:#333">', $html);
+        $this->assertStringContainsString('<a href="https://ok.example/">ok</a>', $html);
+        $this->assertMatchesRegularExpression('#<a href="(\{|%7B)post_url(\}|%7D)">Read</a>#', $html);
+        $this->assertStringContainsString('<a>x</a>', $html);
+        $this->assertStringContainsString('<img src="https://cdn.example/a.png" alt="A">', $html);
+        $this->assertStringContainsString('kept text', $html);
+
+        foreach (['onclick', 'onerror', 'javascript', 'insecure.example', '<script', 'alert', '<style', '<iframe', 'track.example', '<form', '<input', '<!--', 'custom-tag'] as $gone) {
+            $this->assertStringNotContainsString($gone, $html);
+        }
     }
 
     #[Test]
