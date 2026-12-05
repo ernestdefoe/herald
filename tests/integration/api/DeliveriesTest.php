@@ -129,7 +129,7 @@ class DeliveriesTest extends TestCase
         // Member 2 opts out while the batch they are in is going out.
         $this->mail->after = function (string $email) {
             if ($email === 'admin@machine.local') {
-                $this->database()->table('users')->where('id', 2)->update(['herald_subscribed' => false]);
+                $this->database()->table('herald_optouts')->insert(['user_id' => 2]);
             }
         };
 

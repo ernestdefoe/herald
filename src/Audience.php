@@ -47,9 +47,10 @@ class Audience
      */
     public function recipients(array $filters): Builder
     {
-        return $this->matching($filters)
-            ->where('users.is_email_confirmed', true)
-            ->where('users.herald_subscribed', true);
+        $query = $this->matching($filters)->where('users.is_email_confirmed', true);
+        OptOut::constrain($query, true);
+
+        return $query;
     }
 
     public function includesGuests(array $filters): bool
@@ -75,10 +76,7 @@ class Audience
 
         return [
             'reach' => $this->recipients($filters)->count() + $guests,
-            'optedOut' => $this->matching($filters)
-                ->where('users.is_email_confirmed', true)
-                ->where('users.herald_subscribed', false)
-                ->count(),
+            'optedOut' => tap($this->matching($filters)->where('users.is_email_confirmed', true), fn ($q) => OptOut::constrain($q, false))->count(),
             'unconfirmed' => $this->matching($filters)
                 ->where('users.is_email_confirmed', false)
                 ->count(),

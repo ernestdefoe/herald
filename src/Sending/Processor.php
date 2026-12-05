@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\Herald\Sending;
 
+use ErnestDefoe\Herald\OptOut;
 use Carbon\Carbon;
 use ErnestDefoe\Herald\Audience;
 use ErnestDefoe\Herald\Builder\Discussions;
@@ -399,12 +400,13 @@ class Processor
             return Subscriber::query()->whereKey($recipient->id)->active()->exists();
         }
 
-        return $this->db->table('users')
-            ->where('id', $recipient->id)
-            ->where('email', $recipient->email)
-            ->where('is_email_confirmed', true)
-            ->where('herald_subscribed', true)
-            ->exists();
+        $query = $this->db->table('users')
+            ->where('users.id', $recipient->id)
+            ->where('users.email', $recipient->email)
+            ->where('users.is_email_confirmed', true);
+        OptOut::constrain($query, true);
+
+        return $query->exists();
     }
 
     /**

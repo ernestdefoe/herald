@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\Herald\Http;
 
+use ErnestDefoe\Herald\OptOut;
 use Carbon\Carbon;
 use ErnestDefoe\Herald\Subscriber;
 use ErnestDefoe\Herald\Unsubscribe\Token;
@@ -61,11 +62,10 @@ class UnsubscribeController implements RequestHandlerInterface
         }
 
         if ($post) {
-            $user->setAttribute('herald_subscribed', $resubscribe);
-            $user->save();
+            OptOut::set($user->id, $resubscribe);
         }
 
-        return $this->state((bool) $user->getAttribute('herald_subscribed'), $post && $resubscribe, $this->token->url($user), false);
+        return $this->state(OptOut::subscribed($user->id), $post && $resubscribe, $this->token->url($user), false);
     }
 
     private function state(bool $subscribed, bool $justResubscribed, string $action, bool $guest): ResponseInterface

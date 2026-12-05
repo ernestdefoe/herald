@@ -34,7 +34,7 @@ class UnsubscribeTest extends TestCase
 
     private function subscribed(int $userId): bool
     {
-        return (bool) $this->database()->table('users')->where('id', $userId)->value('herald_subscribed');
+        return ! $this->database()->table('herald_optouts')->where('user_id', $userId)->exists();
     }
 
     #[Test]
