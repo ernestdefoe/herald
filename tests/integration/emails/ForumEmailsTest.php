@@ -57,7 +57,7 @@ class ForumEmailsTest extends TestCase
                 ['id' => 1, 'title' => 'Night <i>shots</i>', 'slug' => 'night-shots', 'created_at' => Carbon::now(), 'user_id' => 6, 'first_post_id' => 1, 'comment_count' => 1, 'last_post_number' => 1],
             ],
             'posts' => [
-                ['id' => 1, 'discussion_id' => 1, 'number' => 1, 'created_at' => Carbon::now(), 'user_id' => 6, 'type' => 'comment', 'content' => '<t><p>The f/1.8 lens <b>works</b>.</p></t>'],
+                ['id' => 1, 'discussion_id' => 1, 'number' => 1, 'created_at' => Carbon::now(), 'user_id' => 6, 'type' => 'comment', 'content' => '<t><p>The f/1.8 lens <b>works</b> &amp; focuses &lt;fast&gt;.</p></t>'],
             ],
         ]);
     }
@@ -198,7 +198,8 @@ class ForumEmailsTest extends TestCase
 
         $this->assertStringContainsString('&lt;b&gt;Evil&lt;/b&gt; &amp; co pinged you', $html);
         $this->assertStringContainsString('<strong>Night &lt;i&gt;shots&lt;/i&gt;</strong>', $html);
-        $this->assertStringContainsString('The f/1.8 lens works.', $html);
+        $this->assertStringContainsString('The f/1.8 lens works &amp; focuses &lt;fast&gt;.', $html, 'escaped once, not twice');
+        $this->assertStringNotContainsString('&amp;amp;', $html);
         $this->assertMatchesRegularExpression('#href="http://localhost/d/1[^"]*/1"#', $html);
         $this->assertStringContainsString('/notifications/unsubscribe/', $html);
         $this->assertStringNotContainsString('pinged you in', $html, 'the original body is gone');

@@ -159,7 +159,10 @@ class Variables
             : '';
 
         if (in_array('post_excerpt', $needed, true) && $post instanceof CommentPost) {
-            $values['post_excerpt'] = Str::limit(trim((string) preg_replace('/\s+/u', ' ', strip_tags($post->formatContent()))), 300);
+            // Plain text: tags out AND entities decoded, or Personaliser's
+            // escaping would show "&gt;" to the reader (found on dev).
+            $text = html_entity_decode(strip_tags($post->formatContent()), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $values['post_excerpt'] = Str::limit(trim((string) preg_replace('/\s+/u', ' ', $text)), 300);
         }
 
         return $values;
