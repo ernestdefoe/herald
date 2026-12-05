@@ -4,10 +4,11 @@ namespace ErnestDefoe\Herald\Emails;
 
 use Flarum\Locale\LocaleManager;
 use Flarum\Locale\Translator;
+use Flarum\Queue\QueueRestarter;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Cache\Repository as Cache;
-use Illuminate\Contracts\Container\Container;
 use Symfony\Component\Translation\MessageCatalogueInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * What to change in outgoing mail, kept in the cache so sending an email
@@ -28,7 +29,10 @@ class Overrides
         private Cache $cache,
         private SettingsRepositoryInterface $settings,
         private Brand $brand,
-        private Container $container,
+        private QueueRestarter $queue,
+        private TranslatorInterface $translator,
+        private Catalog $catalog,
+        private TranslationLoader $loader,
     ) {
     }
 
@@ -80,15 +84,14 @@ class Overrides
 
         if ($wording) {
             $this->settings->set(LocaleManager::REVISION_STAMP_KEY, (string) microtime(true));
-            $this->cache->forever('illuminate:queue:restart', time());
+            $this->queue->restart();
+            $this->loader->forget();
 
             // And this process: adding a source to the fallback language
             // drops every catalogue it holds, so a test sent right after a
             // save already uses the new wording.
-            $translator = $this->container->make('translator');
-
-            if ($translator instanceof Translator) {
-                $translator->addResource(TranslationLoader::FORMAT, 'herald', 'en', 'messages'.MessageCatalogueInterface::INTL_DOMAIN_SUFFIX);
+            if ($this->translator instanceof Translator) {
+                $this->translator->addResource(TranslationLoader::FORMAT, 'herald', 'en', 'messages'.MessageCatalogueInterface::INTL_DOMAIN_SUFFIX);
             }
         }
     }
@@ -103,11 +106,8 @@ class Overrides
             ->get(['email_key', 'locale', 'blocks']);
 
         if ($templates->isNotEmpty()) {
-            // Built lazily: the catalogue reads the view factory, which owns the finder that uses this.
-            $catalog = $this->container->make(Catalog::class);
-
             foreach ($templates as $template) {
-                $email = $catalog->find($template->email_key);
+                $email = $this->catalog->find($template->email_key);
 
                 if (! $email || ! $email['views'] || ! $template->blocks) {
                     continue; // its extension is not enabled, or it has no views to replace

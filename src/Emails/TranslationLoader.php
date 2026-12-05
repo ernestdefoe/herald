@@ -18,6 +18,9 @@ class TranslationLoader implements LoaderInterface
 {
     public const FORMAT = 'ernestdefoe-herald';
 
+    /** @var array<string, list<array{locale: string, texts: array<string, string>}>> rows per language, for this process */
+    private array $rows = [];
+
     public function __construct(private LoggerInterface $log)
     {
     }
@@ -26,25 +29,37 @@ class TranslationLoader implements LoaderInterface
     {
         $catalogue = new MessageCatalogue($locale);
 
+        // '' first, then the language: the more specific wording wins.
+        foreach ($this->rows[$locale] ??= $this->query($locale) as $row) {
+            $catalogue->add(array_filter($row['texts'], fn ($text) => is_string($text) && $text !== ''), $domain);
+        }
+
+        return $catalogue;
+    }
+
+    /** After a save: the next rebuild reads the database again. */
+    public function forget(): void
+    {
+        $this->rows = [];
+    }
+
+    /** @return list<array{locale: string, texts: array<string, string>}> */
+    private function query(string $locale): array
+    {
         try {
-            $templates = EmailTemplate::query()
+            return EmailTemplate::query()
                 ->where('enabled', true)
                 ->whereNotNull('texts')
                 ->whereIn('locale', array_unique(['', $locale, explode('_', $locale)[0]]))
                 ->orderBy('locale')
-                ->get(['locale', 'texts']);
+                ->get(['locale', 'texts'])
+                ->map(fn (EmailTemplate $template) => ['locale' => $template->locale, 'texts' => (array) $template->texts])
+                ->all();
         } catch (\Throwable $e) {
             // Before `php flarum migrate` there is no table yet.
             $this->log->warning('Herald could not load email wording: '.$e->getMessage());
 
-            return $catalogue;
+            return [];
         }
-
-        // '' first, then the language: the more specific wording wins.
-        foreach ($templates as $template) {
-            $catalogue->add(array_filter((array) $template->texts, fn ($text) => is_string($text) && $text !== ''), $domain);
-        }
-
-        return $catalogue;
     }
 }

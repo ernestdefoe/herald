@@ -40,6 +40,8 @@ class EmailTemplateResource extends AbstractDatabaseResource
     /** Every block a forum email can use. Discussion lists belong to newsletters. */
     public const BLOCK_TYPES = ['hero', 'text', 'image', 'imageText', 'button', 'buttons', 'divider', 'spacer', 'social', 'signoff', 'html'];
 
+    private bool $wordingChanged = true;
+
     public function __construct(
         private Catalog $catalog,
         private Overrides $overrides,
@@ -77,52 +79,15 @@ class EmailTemplateResource extends AbstractDatabaseResource
             Endpoint\Endpoint::make('herald.emails.test')
                 ->route('POST', '/test')
                 ->admin()
-                ->action(function (Context $context) {
-                    $email = $this->previewFor($context);
-                    $actor = $context->getActor();
-
-                    $this->mailer->send(['html' => new HtmlString($email['html']), 'text' => new HtmlString($email['text'])], [], function (Message $message) use ($actor, $email) {
-                        $message->to($actor->email, $actor->display_name)->subject('[Test] '.$email['subject']);
-                    });
-
-                    return ['sent' => true, 'to' => $actor->email];
-                }),
+                ->action(fn (Context $context) => $this->sendTest($context)),
             Endpoint\Endpoint::make('herald.emails.brand')
                 ->route('POST', '/brand')
                 ->admin()
-                ->action(function (Context $context) {
-                    $body = (array) $context->request->getParsedBody();
-
-                    $this->settings->set(Brand::ENABLED, ! empty($body['enabled']) ? '1' : '0');
-                    $this->settings->set(Brand::SETTING, json_encode($this->brand->normalise((array) ($body['brand'] ?? []))));
-                    $this->overrides->forget(false);
-
-                    return ['enabled' => $this->brand->enabled(), 'brand' => $this->brand->get()];
-                }),
+                ->action(fn (Context $context) => $this->saveBrand($context)),
             Endpoint\Endpoint::make('herald.emails.restore')
                 ->route('POST', '/{id}/restore')
                 ->admin()
-                ->action(function (Context $context) {
-                    /** @var EmailTemplate $template */
-                    $template = $context->model;
-                    $revision = EmailRevision::query()
-                        ->where('template_id', $template->id)
-                        ->find((int) Arr::get((array) $context->request->getParsedBody(), 'revision'));
-
-                    if (! $revision) {
-                        throw new NotFoundException();
-                    }
-
-                    $template->remember($context->getActor()->id);
-                    $template->texts = $revision->texts;
-                    $template->blocks = $revision->blocks;
-                    $template->enabled = $revision->enabled;
-                    $template->updated_by = $context->getActor()->id;
-                    $template->save();
-                    $this->overrides->forget(true);
-
-                    return $template;
-                }),
+                ->action(fn (Context $context) => $this->restore($context)),
             Endpoint\Show::make()->admin(),
             Endpoint\Create::make()->admin(),
             Endpoint\Update::make()->admin(),
@@ -188,6 +153,9 @@ class EmailTemplateResource extends AbstractDatabaseResource
             $model->blocks = $this->blocks->normalise($model->blocks, self::BLOCK_TYPES) ?: null;
         }
 
+        // Wording lives in the translations: only a change to it needs them rebuilt.
+        $this->wordingChanged = ! $model->exists || $model->isDirty(['texts', 'enabled']);
+
         if ($model->exists && $model->isDirty(['texts', 'blocks', 'enabled'])) {
             $model->remember($context->getActor()->id);
         }
@@ -201,14 +169,71 @@ class EmailTemplateResource extends AbstractDatabaseResource
 
     public function saved(object $model, BaseContext $context): ?object
     {
-        $this->overrides->forget(true);
+        $this->refresh($this->wordingChanged);
 
         return $model;
     }
 
     public function deleted(object $model, BaseContext $context): void
     {
-        $this->overrides->forget(true);
+        /** @var EmailTemplate $model */
+        $this->refresh(! empty($model->texts));
+    }
+
+    /** Forget the override map and build it again now, so the next email sent doesn't. */
+    private function refresh(bool $wording): void
+    {
+        $this->overrides->forget($wording);
+        $this->overrides->map();
+    }
+
+    /** @return array{sent: bool, to: string} */
+    private function sendTest(Context $context): array
+    {
+        $email = $this->previewFor($context);
+        $actor = $context->getActor();
+
+        $this->mailer->send(['html' => new HtmlString($email['html']), 'text' => new HtmlString($email['text'])], [], function (Message $message) use ($actor, $email) {
+            $message->to($actor->email, $actor->display_name)->subject('[Test] '.$email['subject']);
+        });
+
+        return ['sent' => true, 'to' => $actor->email];
+    }
+
+    /** @return array{enabled: bool, brand: array<string, mixed>} */
+    private function saveBrand(Context $context): array
+    {
+        $body = (array) $context->request->getParsedBody();
+
+        $this->settings->set(Brand::ENABLED, ! empty($body['enabled']) ? '1' : '0');
+        $this->settings->set(Brand::SETTING, json_encode($this->brand->normalise((array) ($body['brand'] ?? []))));
+        $this->refresh(false);
+
+        return ['enabled' => $this->brand->enabled(), 'brand' => $this->brand->get()];
+    }
+
+    /** Put an earlier version back; the current one becomes a version of its own. */
+    private function restore(Context $context): EmailTemplate
+    {
+        /** @var EmailTemplate $template */
+        $template = $context->model;
+        $revision = EmailRevision::query()
+            ->where('template_id', $template->id)
+            ->find((int) Arr::get((array) $context->request->getParsedBody(), 'revision'));
+
+        if (! $revision) {
+            throw new NotFoundException();
+        }
+
+        $template->remember($context->getActor()->id);
+        $template->texts = $revision->texts;
+        $template->blocks = $revision->blocks;
+        $template->enabled = $revision->enabled;
+        $template->updated_by = $context->getActor()->id;
+        $template->save();
+        $this->refresh(true);
+
+        return $template;
     }
 
     /** @return array<string, mixed> */
@@ -240,6 +265,7 @@ class EmailTemplateResource extends AbstractDatabaseResource
             'brandEnabled' => $this->brand->enabled(),
             'brand' => $this->brand->get(),
             'blockTypes' => self::BLOCK_TYPES,
+            'networks' => Blocks::NETWORKS,
         ];
     }
 

@@ -116,13 +116,14 @@ class Html
 
     /**
      * Inline CSS, without the parts that load or run anything: no url(),
-     * expression(), @import, behaviors or escapes that could spell them.
+     * image-set(), cross-fade(), src(), expression(), @import, behaviors or
+     * escapes that could spell them.
      */
     private function style(string $css): string
     {
         $css = (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $css);
 
-        if (preg_match('/url\s*\(|expression|@import|behavior|-moz-binding|javascript:|\\\\/i', $css)) {
+        if (preg_match('/url\s*\(|image-set|cross-fade|src\s*\(|expression|@import|behavior|-moz-binding|javascript:|\\\\/i', $css)) {
             return '';
         }
 

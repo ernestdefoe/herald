@@ -10,7 +10,6 @@ use ErnestDefoe\Herald\Personaliser;
 use Flarum\Http\UrlGenerator;
 use Flarum\Mail\EmailLogo;
 use Flarum\Settings\SettingsRepositoryInterface;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\View;
@@ -45,7 +44,8 @@ class EmailRenderer
         private UrlGenerator $url,
         private SettingsRepositoryInterface $settings,
         private LoggerInterface $log,
-        private Container $container,
+        private Factory $views,
+        private EmailLogo $logo,
     ) {
     }
 
@@ -114,7 +114,7 @@ class EmailRenderer
         } catch (\Throwable $e) {
             $this->log->error('Herald could not render its design for the email '.$name.'; sent the original instead.', ['exception' => $e]);
 
-            return $this->views()->file($this->finder?->original($name) ?? '', $clean)->render();
+            return $this->views->file($this->finder?->original($name) ?? '', $clean)->render();
         }
     }
 
@@ -135,15 +135,31 @@ class EmailRenderer
         if ($part === 'html') {
             $body = $this->personaliser->html($this->blocks->html($blocks, [], $this->accent(), $base), $values, Url::URL_TAGS);
 
-            return $this->views()->make('ernestdefoe-herald::email.forum', ['heraldBody' => new HtmlString($body), 'heraldDir' => $dir] + $data)->render();
+            return $this->views->make('ernestdefoe-herald::email.forum', ['heraldBody' => new HtmlString($body), 'heraldDir' => $dir] + $data)->render();
         }
 
         $text = $this->personaliser->text($this->blocks->text($blocks, [], $base), $values, Url::URL_TAGS);
 
-        return $this->views()->make('ernestdefoe-herald::email.forum_plain', ['heraldText' => $text] + $data)->render();
+        return $this->views->make('ernestdefoe-herald::email.forum_plain', ['heraldText' => $text] + $data)->render();
     }
 
     /** Every block saved through Blocks has these; anything else came from somewhere else. */
+    /**
+     * The branded layout with its CSS inlined, for clients that drop <style>.
+     * Should the inliner ever fail, the email goes out as rendered: it still
+     * has its <style>, so only those clients lose the colours.
+     */
+    public function inline(string $html): string
+    {
+        try {
+            return (new CssToInlineStyles())->convert($html);
+        } catch (\Throwable $e) {
+            $this->log->error('Herald could not inline the branded email layout; sent it with its <style> only.', ['exception' => $e]);
+
+            return $html;
+        }
+    }
+
     private static function wellFormed(mixed $blocks): bool
     {
         if (! is_array($blocks) || ! array_is_list($blocks)) {
@@ -188,7 +204,7 @@ class EmailRenderer
         // Core's email logo: the one uploaded for email, a copy of the forum
         // logo, or Logo Manager's seasonal logo where it is installed (it
         // replaces EmailLogo with its own).
-        $logo = $logo ? ['url' => $logo, 'width' => null, 'height' => null] : $this->container->make(EmailLogo::class)->resolve();
+        $logo = $logo ? ['url' => $logo, 'width' => null, 'height' => null] : $this->logo->resolve();
 
         $footer = $brand['footer'] !== '' ? $this->markup->html($brand['footer'], 'margin:12px 0 0;font-size:12px;', $brand['colors']['link'], $base) : '';
         $links = [];
@@ -207,12 +223,8 @@ class EmailRenderer
             'heraldDir' => Brand::rtl($locale) ? 'rtl' : 'ltr',
             'heraldLogo' => $logo,
             'heraldFooter' => new HtmlString($footer),
-            'heraldInline' => fn (string $html) => (new CssToInlineStyles())->convert($html),
+            'heraldInline' => $this->inline(...),
         ];
     }
 
-    private function views(): Factory
-    {
-        return $this->container->make('view');
-    }
 }

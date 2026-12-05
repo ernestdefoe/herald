@@ -25,7 +25,8 @@
     },
     "require": {
         "php": "^8.3",
-        "flarum/core": "^2.0"
+        "flarum/core": "^2.0",
+        "tijsverkoyen/css-to-inline-styles": "^2.2"
     },
     "require-dev": {
         "flarum/phpstan": "^2.0",
@@ -49,7 +50,12 @@
                 "name": "fas fa-bullhorn",
                 "backgroundColor": "#b8572a",
                 "color": "#fff"
-            }
+            },
+            "optional-dependencies": [
+                "flarum/tags",
+                "ernestdefoe/bespoke",
+                "fof/forum-widgets-core"
+            ]
         },
         "flarum-cli": {
             "modules": {
@@ -80,5 +86,11 @@
         "sort-packages": true
     },
     "minimum-stability": "beta",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "suggest": {
+        "flarum/tags": "Latest-discussions blocks and filters by tag",
+        "ernestdefoe/bespoke": "Place the signup widget in Bespoke's layout",
+        "fof/forum-widgets-core": "Place the signup widget with FoF Forum Widgets",
+        "ernestdefoe/logo-manager": "Seasonal email logos in every forum email"
+    }
 }

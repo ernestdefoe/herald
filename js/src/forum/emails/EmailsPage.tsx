@@ -72,6 +72,36 @@ export default class EmailsPage extends Page {
     const rows = data.emails.filter((email) => this.matches(email));
 
     return [
+      this.filters(data),
+
+      rows.length ? (
+        <div className="HeraldEmails-table" role="table">
+          <div className="HeraldEmails-row HeraldEmails-row--head" role="row">
+            {['email', 'from', 'status', 'languages', 'last_sent'].map((c) => (
+              <span role="columnheader">{te(`columns.${c}`)}</span>
+            ))}
+          </div>
+          {CATEGORIES.map((category) => {
+            const list = rows.filter((email) => email.category === category);
+
+            return list.length
+              ? [
+                  <h3 className="HeraldEmails-group">
+                    {te(`categories.${category}`)} <span>{list.length}</span>
+                  </h3>,
+                  list.map((email) => this.row(email, data)),
+                ]
+              : null;
+          })}
+        </div>
+      ) : (
+        <p className="HeraldEmails-empty">{te('empty')}</p>
+      ),
+    ];
+  }
+
+  filters(data: Catalogue) {
+    return (
       <div className="HeraldEmails-filters">
         <input
           className="FormControl"
@@ -103,32 +133,8 @@ export default class EmailsPage extends Page {
             <option value={s}>{te(`status.${s}`)}</option>
           ))}
         </select>
-      </div>,
-
-      rows.length ? (
-        <div className="HeraldEmails-table" role="table">
-          <div className="HeraldEmails-row HeraldEmails-row--head" role="row">
-            {['email', 'from', 'status', 'languages', 'last_sent'].map((c) => (
-              <span role="columnheader">{te(`columns.${c}`)}</span>
-            ))}
-          </div>
-          {CATEGORIES.map((category) => {
-            const list = rows.filter((email) => email.category === category);
-
-            return list.length
-              ? [
-                  <h3 className="HeraldEmails-group">
-                    {te(`categories.${category}`)} <span>{list.length}</span>
-                  </h3>,
-                  list.map((email) => this.row(email, data)),
-                ]
-              : null;
-          })}
-        </div>
-      ) : (
-        <p className="HeraldEmails-empty">{te('empty')}</p>
-      ),
-    ];
+      </div>
+    );
   }
 
   row(email: ForumEmail, data: Catalogue) {

@@ -3,50 +3,92 @@
 namespace ErnestDefoe\Herald\Emails;
 
 use Closure;
-use Illuminate\View\FileViewFinder;
+use Illuminate\View\ViewFinderInterface;
 
 /**
- * Flarum's view finder, with one change: an email view an admin redesigned
+ * Flarum's own view finder, wrapped: an email view an admin redesigned
  * resolves to Herald's override view, and core's `mail::html` layout to
- * Herald's branded one when branding is on. The NAME is unchanged, so core's
- * mail composer still gives the view its mail translator, formatter and logo,
- * and the extension's own data (the notification, the recipient, the
- * unsubscribe link) arrives untouched.
+ * Herald's branded one when branding is on. Everything else, and every other
+ * method, goes to the finder Flarum built, untouched.
+ *
+ * Why a wrapper: no extender can choose which FILE a view name loads per
+ * language at send time, and copying an extension's views over its own would
+ * break on its next update. The NAME is unchanged, so core's mail composer
+ * still gives the view its mail translator, formatter and logo, and the
+ * extension's data (the notification, the recipient, the unsubscribe link)
+ * arrives untouched.
  *
  * Only mail views are looked up in the override map: a name in `mail::` or
- * with "email" in it, the rule core uses. Everything else costs one
- * str_contains.
+ * with "email" in it, the rule core's composer uses. Anything else costs one
+ * str_contains. With nothing customised and branding off, the answer is
+ * always the inner finder's.
+ *
+ * @mixin \Illuminate\View\FileViewFinder
  */
-class OverrideFinder extends FileViewFinder
+class OverrideFinder implements ViewFinderInterface
 {
-    /** @var Closure(string): ?string|null */
-    private ?Closure $override = null;
-
-    public static function wrap(FileViewFinder $inner, Closure $override): self
-    {
-        $finder = new self($inner->getFilesystem(), $inner->getPaths(), $inner->getExtensions());
-
-        foreach ($inner->getHints() as $namespace => $hints) {
-            $finder->replaceNamespace($namespace, $hints);
-        }
-
-        $finder->override = $override;
-
-        return $finder;
+    /**
+     * @param Closure(string): ?string $override
+     */
+    public function __construct(
+        private ViewFinderInterface $inner,
+        private Closure $override,
+    ) {
     }
 
-    public function find($name)
+    public function find($view)
     {
-        if ($this->override && (str_starts_with($name, 'mail::') || str_contains($name, 'email')) && ($path = ($this->override)($name))) {
+        if ((str_starts_with($view, 'mail::') || str_contains($view, 'email')) && ($path = ($this->override)($view))) {
             return $path;
         }
 
-        return parent::find($name);
+        return $this->inner->find($view);
     }
 
     /** Where the view really is, overridden or not. */
-    public function original(string $name): string
+    public function original(string $view): string
     {
-        return parent::find($name);
+        return $this->inner->find($view);
+    }
+
+    public function inner(): ViewFinderInterface
+    {
+        return $this->inner;
+    }
+
+    public function addLocation($location)
+    {
+        $this->inner->addLocation($location);
+    }
+
+    public function addNamespace($namespace, $hints)
+    {
+        $this->inner->addNamespace($namespace, $hints);
+    }
+
+    public function prependNamespace($namespace, $hints)
+    {
+        $this->inner->prependNamespace($namespace, $hints);
+    }
+
+    public function replaceNamespace($namespace, $hints)
+    {
+        $this->inner->replaceNamespace($namespace, $hints);
+    }
+
+    public function addExtension($extension)
+    {
+        $this->inner->addExtension($extension);
+    }
+
+    public function flush()
+    {
+        $this->inner->flush();
+    }
+
+    /** getHints(), getPaths(), getFilesystem()… of the finder Flarum built. */
+    public function __call(string $method, array $arguments): mixed
+    {
+        return $this->inner->{$method}(...$arguments);
     }
 }

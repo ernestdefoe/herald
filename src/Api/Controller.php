@@ -48,7 +48,7 @@ abstract class Controller implements RequestHandlerInterface
 
     protected function mailing(ServerRequestInterface $request): Mailing
     {
-        return Mailing::query()->findOrFail((int) Arr::get($request->getQueryParams(), 'id'));
+        return Mailing::query()->with('creator')->findOrFail((int) Arr::get($request->getQueryParams(), 'id'));
     }
 
     protected function filters(mixed $filters): array

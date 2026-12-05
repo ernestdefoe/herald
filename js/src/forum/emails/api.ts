@@ -43,6 +43,7 @@ export type Catalogue = {
   brandEnabled: boolean;
   brand: Brand;
   blockTypes: string[];
+  networks: string[];
 };
 
 export type Rendered = { subject: string; html: string; text: string };

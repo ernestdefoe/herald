@@ -39,7 +39,6 @@ export default [
       type: 'number',
       min: 1,
       max: 1000,
-      default: 50,
     }))
     .setting(() => ({
       setting: key('batch_delay'),
@@ -48,7 +47,6 @@ export default [
       type: 'number',
       min: 0,
       max: 3600,
-      default: 0,
     }))
     .setting(() => ({
       setting: key('reply_to'),

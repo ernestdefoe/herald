@@ -22,7 +22,6 @@ use Flarum\Locale\LocaleManager;
 use Flarum\Locale\Translator;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\View\Factory;
-use Illuminate\View\FileViewFinder;
 use Illuminate\View\View;
 use Symfony\Component\Translation\MessageCatalogueInterface;
 
@@ -51,6 +50,7 @@ class HeraldServiceProvider extends AbstractServiceProvider
         $this->container->singleton('herald.email_values', fn () => []);
         $this->container->singleton(EmailRenderer::class);
         $this->container->singleton(Overrides::class);
+        $this->container->singleton(TranslationLoader::class);
 
         $this->container->singleton(TagRegistry::class, fn (Container $c) => new TagRegistry($c, $c->make('herald.tags')));
         $this->container->singleton(FilterRegistry::class, fn (Container $c) => new FilterRegistry($c, $c->make('herald.filters')));
@@ -71,14 +71,12 @@ class HeraldServiceProvider extends AbstractServiceProvider
      */
     private function overrideEmailViews(Factory $views): void
     {
-        $finder = $views->getFinder();
-
-        if (! $finder instanceof FileViewFinder || $finder instanceof OverrideFinder) {
+        if ($views->getFinder() instanceof OverrideFinder) {
             return;
         }
 
         $container = $this->container;
-        $finder = OverrideFinder::wrap($finder, fn (string $name) => $container->make(EmailRenderer::class)->resolve($name));
+        $finder = new OverrideFinder($views->getFinder(), fn (string $name) => $container->make(EmailRenderer::class)->resolve($name));
         $views->setFinder($finder);
 
         $views->composer('*', function (View $view) use ($container, $finder) {

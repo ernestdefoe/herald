@@ -92,35 +92,52 @@ export default class EmailEditPage extends Page {
             <h2>{email.title}</h2>
             <p className="helpText">{te(`kinds.${email.kind}`)}</p>
           </div>
-          <div className="HeraldEmailEdit-actions">
-            <select
-              className="FormControl"
-              aria-label={extractText(te('edit.language'))}
-              value={this.locale}
-              onchange={(e: any) => this.switchLocale(e.target.value)}
-            >
-              <option value="">{te('all_languages')}</option>
-              {Object.entries(this.data.locales).map(([code, name]) => (
-                <option value={code}>{name}</option>
-              ))}
-            </select>
-            {this.history()}
-            <Button className="Button" icon="fas fa-undo" disabled={!this.template} onclick={() => this.reset()}>
-              {te('edit.reset')}
-            </Button>
-            <Button className="Button" icon="fas fa-paper-plane" onclick={() => this.test()}>
-              {te('edit.test')}
-            </Button>
-            <Button className="Button Button--primary" icon="fas fa-check" loading={this.saving} disabled={!this.dirty} onclick={() => this.save()}>
-              {te('edit.save')}
-            </Button>
-          </div>
+          {this.actions()}
         </div>
 
         {this.template?.attributes.originalChanged ? (
           <div className="Alert Alert--warning HeraldEmailEdit-notice">{te('edit.updated_notice')}</div>
         ) : null}
 
+        {this.controls()}
+
+        {this.tab === 'design' ? this.design(email) : this.withPreview(this.tab === 'wording' ? this.wording(email) : this.plain())}
+      </div>
+    );
+  }
+
+  actions() {
+    return (
+      <div className="HeraldEmailEdit-actions">
+        <select
+          className="FormControl"
+          aria-label={extractText(te('edit.language'))}
+          value={this.locale}
+          onchange={(e: any) => this.switchLocale(e.target.value)}
+        >
+          <option value="">{te('all_languages')}</option>
+          {Object.entries(this.data!.locales).map(([code, name]) => (
+            <option value={code}>{name}</option>
+          ))}
+        </select>
+        {this.history()}
+        <Button className="Button" icon="fas fa-undo" disabled={!this.template} onclick={() => this.reset()}>
+          {te('edit.reset')}
+        </Button>
+        <Button className="Button" icon="fas fa-paper-plane" onclick={() => this.test()}>
+          {te('edit.test')}
+        </Button>
+        <Button className="Button Button--primary" icon="fas fa-check" loading={this.saving} disabled={!this.dirty} onclick={() => this.save()}>
+          {te('edit.save')}
+        </Button>
+      </div>
+    );
+  }
+
+  /** "Use my version" and the tabs. */
+  controls() {
+    return (
+      <div className="HeraldEmailEdit-controls">
         <div className="HeraldEmailEdit-switch">
           <Switch
             state={this.enabled}
@@ -147,8 +164,6 @@ export default class EmailEditPage extends Page {
             </button>
           ))}
         </div>
-
-        {this.tab === 'design' ? this.design(email) : this.withPreview(this.tab === 'wording' ? this.wording(email) : this.plain())}
       </div>
     );
   }
@@ -168,53 +183,52 @@ export default class EmailEditPage extends Page {
     const keys = Object.keys(email.texts).sort((a, b) => rank(a) - rank(b));
     if (!keys.length) return <p className="helpText">{te('edit.design_none')}</p>;
 
-    return [
-      <p className="helpText">{te('edit.wording_help')}</p>,
-      keys.map((key) => {
-        const original = email.texts[key];
-        const tags = placeholders(original);
-        const required = email.required[key] || [];
-        const id = 'herald-text-' + key.replace(/[^a-z0-9]/gi, '-');
+    return [<p className="helpText">{te('edit.wording_help')}</p>, keys.map((key) => this.textField(email, key))];
+  }
 
-        return (
-          <div className="Form-group HeraldEmailEdit-text">
-            <label for={id}>{partName(key)}</label>
-            <textarea
-              id={id}
-              className="FormControl"
-              rows={key.endsWith('.subject') ? 2 : 5}
-              placeholder={original}
-              value={this.texts[key] || ''}
-              onfocus={(e: any) => (this.focused = { key, el: e.target })}
-              oninput={(e: any) => this.setText(key, e.target.value)}
-            />
-            {tags.length ? (
-              <div className="HeraldEmailEdit-tags" aria-label={extractText(te('edit.tags'))}>
-                {tags.map((tag) => (
-                  <button
-                    type="button"
-                    className="HeraldEmailEdit-tag"
-                    onmousedown={(e: MouseEvent) => e.preventDefault()}
-                    onclick={() => this.insert(key, `{${tag}}`)}
-                  >
-                    {`{${tag}}`}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            {required.length ? <p className="helpText">{te('edit.required', { tags: required.map((r) => `{${r}}`).join(', ') })}</p> : null}
-            <p className="helpText HeraldEmailEdit-original">
-              {te('edit.original', { text: original })}{' '}
-              {this.texts[key] ? (
-                <Button className="Button Button--link" onclick={() => this.setText(key, '')}>
-                  {te('edit.use_original')}
-                </Button>
-              ) : null}
-            </p>
+  textField(email: ForumEmail, key: string) {
+    const original = email.texts[key];
+    const tags = placeholders(original);
+    const required = email.required[key] || [];
+    const id = 'herald-text-' + key.replace(/[^a-z0-9]/gi, '-');
+
+    return (
+      <div className="Form-group HeraldEmailEdit-text">
+        <label for={id}>{partName(key)}</label>
+        <textarea
+          id={id}
+          className="FormControl"
+          rows={key.endsWith('.subject') ? 2 : 5}
+          placeholder={original}
+          value={this.texts[key] || ''}
+          onfocus={(e: any) => (this.focused = { key, el: e.target })}
+          oninput={(e: any) => this.setText(key, e.target.value)}
+        />
+        {tags.length ? (
+          <div className="HeraldEmailEdit-tags" aria-label={extractText(te('edit.tags'))}>
+            {tags.map((tag) => (
+              <button
+                type="button"
+                className="HeraldEmailEdit-tag"
+                onmousedown={(e: MouseEvent) => e.preventDefault()}
+                onclick={() => this.insert(key, `{${tag}}`)}
+              >
+                {`{${tag}}`}
+              </button>
+            ))}
           </div>
-        );
-      }),
-    ];
+        ) : null}
+        {required.length ? <p className="helpText">{te('edit.required', { tags: required.map((r) => `{${r}}`).join(', ') })}</p> : null}
+        <p className="helpText HeraldEmailEdit-original">
+          {te('edit.original', { text: original })}{' '}
+          {this.texts[key] ? (
+            <Button className="Button Button--link" onclick={() => this.setText(key, '')}>
+              {te('edit.use_original')}
+            </Button>
+          ) : null}
+        </p>
+      </div>
+    );
   }
 
   design(email: ForumEmail) {
@@ -231,6 +245,10 @@ export default class EmailEditPage extends Page {
       );
     }
 
+    return this.builder(email);
+  }
+
+  builder(email: ForumEmail) {
     if (!this.Builder) {
       import('../builder/Builder').then((module) => {
         this.Builder = module.default;
@@ -258,7 +276,7 @@ export default class EmailEditPage extends Page {
       <Builder
         blocks={this.blocks}
         types={this.data!.blockTypes}
-        meta={{ tags: email.tags, networks: [], forumTags: [] }}
+        meta={{ tags: email.tags, networks: this.data!.networks, forumTags: [] }}
         subject={() => this.rendered?.subject || email.title}
         preheader={() => ''}
         preview={(blocks: Block[]) => this.render({ blocks }).then((r) => r.html)}
