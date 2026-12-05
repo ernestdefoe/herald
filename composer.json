@@ -90,7 +90,6 @@
     "suggest": {
         "flarum/tags": "Latest-discussions blocks and filters by tag",
         "ernestdefoe/bespoke": "Place the signup widget in Bespoke's layout",
-        "fof/forum-widgets-core": "Place the signup widget with FoF Forum Widgets",
-        "ernestdefoe/logo-manager": "Seasonal email logos in every forum email"
+        "fof/forum-widgets-core": "Place the signup widget with FoF Forum Widgets"
     }
 }
