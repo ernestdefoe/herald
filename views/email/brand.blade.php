@@ -15,6 +15,7 @@
     $start = $heraldDir === 'rtl' ? 'right' : 'left';
     $forumTitle = $settings->get('forum_title');
 @endphp
+@php ob_start(); @endphp
 <!DOCTYPE html>
 <html lang="{{ $translator->getLocale() }}" dir="{{ $heraldDir }}">
 <head>
@@ -33,7 +34,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ $c['page'] }}" style="background-color:{{ $c['page'] }};">
     <tr>
         <td align="center" class="herald-shell" style="padding:24px 12px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ $c['background'] }}" style="max-width:{{ $width }}px;background-color:{{ $c['background'] }};font-family:{{ $font }};color:{{ $c['text'] }};text-align:{{ $start }};">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ $c['background'] }}" style="max-width:{{ $width }}px;table-layout:fixed;background-color:{{ $c['background'] }};font-family:{{ $font }};color:{{ $c['text'] }};text-align:{{ $start }};">
                 <tr>
                     <td class="herald-pad" bgcolor="{{ $c['header'] }}" style="padding:18px 24px;background-color:{{ $c['header'] }};color:{{ $c['headerText'] }};">
                         <a href="{{ $url->to('forum')->base() }}" style="color:{{ $c['headerText'] }};text-decoration:none;font-size:20px;font-weight:700;">
@@ -52,7 +53,7 @@
                     <tr><td class="herald-pad herald-content" style="padding:24px 24px 0;font-size:16px;color:{{ $c['text'] }};">{{ $header }}</td></tr>
                 @endif
                 <tr>
-                    <td class="herald-pad herald-content" style="padding:20px 24px;font-size:15px;line-height:1.6;color:{{ $c['text'] }};">
+                    <td class="herald-pad herald-content" style="padding:20px 24px;font-size:15px;line-height:1.6;color:{{ $c['text'] }};overflow-wrap:anywhere;word-break:break-word;">
                         @if (! isset($greeting) || $greeting !== false)
                             <p>{!! $translator->trans('core.email.greeting', ['displayName' => $username ?? '']) !!}</p>
                         @endif
@@ -63,7 +64,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="herald-pad" style="padding:16px 24px 20px;border-top:1px solid {{ $c['page'] }};font-size:12px;line-height:1.5;color:{{ $c['text'] }};">
+                    <td class="herald-pad" style="padding:16px 24px 20px;border-top:1px solid {{ $c['page'] }};font-size:12px;line-height:1.5;color:{{ $c['text'] }};overflow-wrap:anywhere;word-break:break-word;">
                         {{ $footer ?? '' }}
                         {!! $heraldFooter !!}
                     </td>
@@ -74,3 +75,5 @@
 </table>
 </body>
 </html>
+{{-- Inline the rules above, for clients that drop <style> (Gmail's app with other accounts). --}}
+@php echo $heraldInline(ob_get_clean()); @endphp

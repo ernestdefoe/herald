@@ -236,7 +236,7 @@ class EmailTemplateResource extends AbstractDatabaseResource
         return [
             'emails' => $emails,
             'locales' => $this->catalog->locales(),
-            'defaultLocale' => (string) $this->settings->get('default_locale', 'en'),
+            'defaultLocale' => (string) $this->settings->get('default_locale'),
             'brandEnabled' => $this->brand->enabled(),
             'brand' => $this->brand->get(),
             'blockTypes' => self::BLOCK_TYPES,

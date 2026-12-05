@@ -16,6 +16,7 @@ use Illuminate\Support\HtmlString;
 use Illuminate\View\View;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use TijsVerkoyen\CssToInlineStyles\CssToInlineStyles;
 
 /**
  * Where a forum email meets an admin's changes, while it is being rendered.
@@ -206,6 +207,7 @@ class EmailRenderer
             'heraldDir' => Brand::rtl($locale) ? 'rtl' : 'ltr',
             'heraldLogo' => $logo,
             'heraldFooter' => new HtmlString($footer),
+            'heraldInline' => fn (string $html) => (new CssToInlineStyles())->convert($html),
         ];
     }
 

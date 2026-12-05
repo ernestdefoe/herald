@@ -182,7 +182,7 @@ export default class EmailEditPage extends Page {
             <textarea
               id={id}
               className="FormControl"
-              rows={key.endsWith('.subject') ? 1 : 5}
+              rows={key.endsWith('.subject') ? 2 : 5}
               placeholder={original}
               value={this.texts[key] || ''}
               onfocus={(e: any) => (this.focused = { key, el: e.target })}

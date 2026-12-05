@@ -10,6 +10,7 @@ use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\View\FileViewFinder;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -63,6 +64,7 @@ class Catalog
         private LocaleManager $locales,
         private Factory $views,
         private SettingsRepositoryInterface $settings,
+        private LoggerInterface $log,
     ) {
     }
 
@@ -221,10 +223,10 @@ class Catalog
             return [];
         }
 
-        $locale = (string) $this->settings->get('default_locale', 'en');
+        $locale = (string) $this->settings->get('default_locale');
         $messages = $this->translator->getCatalogue('en')->all('messages');
 
-        if ($locale !== 'en') {
+        if ($locale !== '' && $locale !== 'en') {
             $messages = $this->translator->getCatalogue($locale)->all('messages') + $messages;
         }
 
@@ -251,9 +253,11 @@ class Catalog
             /** @var MailableInterface $blueprint */
             $blueprint = $reflection->newInstanceWithoutConstructor();
             $views = $blueprint->getEmailViews();
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // A blueprint that needs its constructor to name its views; it is
             // still listed, for its wording.
+            $this->log->debug('Herald lists '.$reflection->getName().' without a design: '.$e->getMessage());
+
             return null;
         }
 
@@ -280,7 +284,8 @@ class Catalog
             }
         }
 
-        return $fallback;
+        // No subject of its own (a piece of wording another email uses): its first text says more than its key.
+        return $texts ? mb_strimwidth(implode(' · ', array_slice($texts, 0, 3)), 0, 120, '…') : $fallback;
     }
 
     /**

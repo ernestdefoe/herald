@@ -146,8 +146,12 @@ export default class EmailsPage extends Page {
         <span role="cell">
           <span className={`HeraldEmails-status HeraldEmails-status--${status}`}>{te(`status.${status}`)}</span>
         </span>
-        <span role="cell">{locales.join(', ') || '—'}</span>
-        <span role="cell">{email.lastSeenAt ? humanTime(new Date(email.lastSeenAt)) : email.views ? te('never') : '—'}</span>
+        <span role="cell" className={locales.length ? '' : 'HeraldEmails-none'}>
+          {locales.join(', ') || '—'}
+        </span>
+        <span role="cell" className={email.lastSeenAt || email.views ? '' : 'HeraldEmails-none'}>
+          {email.lastSeenAt ? humanTime(new Date(email.lastSeenAt)) : email.views ? te('never') : '—'}
+        </span>
       </Link>
     );
   }

@@ -183,9 +183,18 @@ class ForumEmailsTest extends TestCase
             ['id' => 'h', 'type' => 'hero', 'data' => ['title' => '{actor_name} pinged you', 'text' => 'In **{discussion_title}**: {post_excerpt}', 'label' => 'Read it', 'url' => '{post_url}']],
         ]]);
 
+        $this->sendPing(); // the first send after a save rebuilds the cached map
+
+        $queries = [];
+        $this->app()->getContainer()->make(ConnectionInterface::class)->listen(function ($query) use (&$queries) {
+            $queries[] = $query->sql;
+        });
+
         $email = $this->sendPing();
         $html = (string) $email->getHtmlBody();
         $text = (string) $email->getTextBody();
+
+        $this->assertSame([], array_values(array_filter($queries, fn ($sql) => str_contains($sql, 'herald_'))), 'a redesigned email is served from the cache');
 
         $this->assertStringContainsString('&lt;b&gt;Evil&lt;/b&gt; &amp; co pinged you', $html);
         $this->assertStringContainsString('<strong>Night &lt;i&gt;shots&lt;/i&gt;</strong>', $html);
@@ -273,6 +282,32 @@ class ForumEmailsTest extends TestCase
         $this->assertContains(self::KEY, $keys);
         $this->assertContains('text:core.email.activate_account', $keys);
         $this->assertContains('text:core.email.reset_password', $keys);
+    }
+
+    #[Test]
+    public function the_catalogue_costs_the_same_queries_for_one_change_or_many(): void
+    {
+        $count = function (): int {
+            $queries = 0;
+            $connection = $this->app()->getContainer()->make(ConnectionInterface::class);
+            $connection->flushQueryLog();
+            $connection->enableQueryLog();
+            $this->assertSame(200, $this->call('GET', '/api/herald-email-templates/catalog', 1)->getStatusCode());
+            $queries = count($connection->getQueryLog());
+            $connection->disableQueryLog();
+
+            return $queries;
+        };
+
+        $this->customise(['texts' => ['herald-test.email.ping.subject' => 'One {username}']]);
+        $one = $count();
+
+        foreach (['activate_account', 'confirm_email', 'reset_password'] as $email) {
+            $this->customise(['emailKey' => 'text:core.email.'.$email, 'texts' => ['core.email.'.$email.'.subject' => 'Changed']]);
+        }
+        $this->customise(['locale' => 'en', 'texts' => ['herald-test.email.ping.subject' => 'English {username}']]);
+
+        $this->assertSame($one, $count());
     }
 
     #[Test]

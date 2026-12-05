@@ -1703,6 +1703,15 @@
 }
 
 // ---- forum emails ----------------------------------------------------------
+
+// Some themes give selects a fixed height that clips their text on phones.
+.HeraldEmails select.FormControl,
+.HeraldEmailEdit select.FormControl,
+.HeraldBranding select.FormControl {
+  height: auto;
+  min-height: 36px;
+  line-height: 1.4;
+}
 // Rows and back links are anchors: themes recolour links with selectors like
 // `:root:not([data-theme^="dark"]) a:not(.Button)` (0,3,1), so every link rule
 // here starts with html:not(#x-hi) to out-rank them.
@@ -1883,6 +1892,10 @@ html:not(#x-hi) a.HeraldEmails-row {
     }
 
     &--head {
+      display: none;
+    }
+
+    > .HeraldEmails-none {
       display: none;
     }
   }
