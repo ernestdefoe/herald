@@ -531,6 +531,7 @@ ernestdefoe-herald:
           rounded: Rounded
           vazirmatn: "Vazirmatn (Persian and Arabic)"
         width: Width
+        header_footer: Header and footer
         tagline: Tagline under the logo
         footer: Footer line
         footer_help: "Shown at the bottom of every email. **Bold**, *italic* and [links](https://…) work."

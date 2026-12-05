@@ -183,7 +183,7 @@ export default class BrandingPage extends Page {
   footerSection(brand: Brand) {
     return (
       <fieldset className="HeraldBranding-section">
-        <legend>{te('branding.footer')}</legend>
+        <legend>{te('branding.header_footer')}</legend>
         <div className="Form-group">
           <label for="herald-tagline">{te('branding.tagline')}</label>
           <input
