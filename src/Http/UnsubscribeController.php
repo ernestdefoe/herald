@@ -2,8 +2,8 @@
 
 namespace ErnestDefoe\Herald\Http;
 
-use ErnestDefoe\Herald\OptOut;
 use Carbon\Carbon;
+use ErnestDefoe\Herald\OptOut;
 use ErnestDefoe\Herald\Subscriber;
 use ErnestDefoe\Herald\Unsubscribe\Token;
 use Flarum\User\User;

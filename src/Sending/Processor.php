@@ -2,7 +2,6 @@
 
 namespace ErnestDefoe\Herald\Sending;
 
-use ErnestDefoe\Herald\OptOut;
 use Carbon\Carbon;
 use ErnestDefoe\Herald\Audience;
 use ErnestDefoe\Herald\Builder\Discussions;
@@ -10,6 +9,7 @@ use ErnestDefoe\Herald\Locale;
 use ErnestDefoe\Herald\Mail\Renderer;
 use ErnestDefoe\Herald\Mail\Sender;
 use ErnestDefoe\Herald\Mailing;
+use ErnestDefoe\Herald\OptOut;
 use ErnestDefoe\Herald\Settings;
 use ErnestDefoe\Herald\Subscriber;
 use ErnestDefoe\Herald\Tag\TagRegistry;

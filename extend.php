@@ -7,9 +7,9 @@
 use ErnestDefoe\Herald\Api;
 use ErnestDefoe\Herald\Console\ProcessCommand;
 use ErnestDefoe\Herald\HeraldServiceProvider;
-use ErnestDefoe\Herald\OptOut;
 use ErnestDefoe\Herald\Http\ConfirmController;
 use ErnestDefoe\Herald\Http\UnsubscribeController;
+use ErnestDefoe\Herald\OptOut;
 use ErnestDefoe\Herald\Settings;
 use Flarum\Api\Context;
 use Flarum\Api\Resource;
