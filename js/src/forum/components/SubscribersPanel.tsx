@@ -59,7 +59,7 @@ export default class SubscribersPanel extends Component {
             <Button
               className="Button"
               icon="fas fa-file-csv"
-              onclick={() => (window.location.href = app.forum.attribute('apiUrl') + '/herald/subscribers/export')}
+              onclick={() => (window.location.href = app.forum.attribute('apiUrl') + '/herald-subscribers/export')}
             >
               {t('subscribers.export')}
             </Button>

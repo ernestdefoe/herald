@@ -12,18 +12,18 @@ use Illuminate\Contracts\Cache\Repository as Cache;
 use Laminas\Diactoros\Response\JsonResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Server\RequestHandlerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * The signup widget's form, for guests. Members use their own switch.
+ * The signup widget's form, for guests (SubscriberResource's `subscribe`
+ * endpoint). Members use their own switch.
  *
  * 🚨 One answer for every address (see Signup). Rate-limited per IP — the
  * key is a hash, no address is kept — and per email address, where going
  * over is silent so the limit itself reveals nothing. A hidden "website"
  * field catches form-filling bots: filled in, it is thanked and ignored.
  */
-class Subscribe implements RequestHandlerInterface
+class Subscribe
 {
     private const PER_IP_HOUR = 5;
     private const PER_EMAIL_DAY = 3;
@@ -36,7 +36,7 @@ class Subscribe implements RequestHandlerInterface
     ) {
     }
 
-    public function handle(ServerRequestInterface $request): ResponseInterface
+    public function respond(ServerRequestInterface $request): ResponseInterface
     {
         if (! RequestUtil::getActor($request)->isGuest() || $this->settings->get(Settings::GUEST_SIGNUP) === '0') {
             throw new PermissionDeniedException();

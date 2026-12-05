@@ -301,7 +301,12 @@ export default class BrandingPage extends Page {
     this.uploading = true;
 
     app
-      .request<{ url: string }>({ method: 'POST', url: app.forum.attribute('apiUrl') + '/herald/images', serialize: (raw: any) => raw, body })
+      .request<{ url: string }>({
+        method: 'POST',
+        url: app.forum.attribute('apiUrl') + '/herald-mailings/images',
+        serialize: (raw: any) => raw,
+        body,
+      })
       .then((r) => this.change(() => (this.brand!.logos[this.logoLocale] = r.url)))
       .finally(() => {
         this.uploading = false;

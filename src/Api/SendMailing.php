@@ -11,7 +11,7 @@ use Flarum\User\User;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class SendMailing extends Controller
+class SendMailing extends Action
 {
     public function __construct(
         TranslatorInterface $translator,
@@ -22,7 +22,7 @@ class SendMailing extends Controller
         parent::__construct($translator, $blocks);
     }
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $mailing = $this->mailing($request);
         $trans = fn (string $key) => $this->translator->trans('ernestdefoe-herald.forum.errors.'.$key);

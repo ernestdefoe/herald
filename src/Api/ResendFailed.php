@@ -16,7 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * failed go again. Copies whose outcome is unknown are not among them — they
  * may have arrived.
  */
-class ResendFailed extends Controller
+class ResendFailed extends Action
 {
     public function __construct(
         TranslatorInterface $translator,
@@ -27,7 +27,7 @@ class ResendFailed extends Controller
         parent::__construct($translator, $blocks);
     }
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $mailing = $this->mailing($request);
 

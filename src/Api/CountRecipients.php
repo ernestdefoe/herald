@@ -8,7 +8,7 @@ use Flarum\User\User;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class CountRecipients extends Controller
+class CountRecipients extends Action
 {
     public function __construct(
         TranslatorInterface $translator,
@@ -18,7 +18,7 @@ class CountRecipients extends Controller
         parent::__construct($translator, $blocks);
     }
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         return $this->audience->count($this->filters($this->body($request)['filters'] ?? []));
     }

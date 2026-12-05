@@ -237,7 +237,7 @@ export default class Inspector extends Component<InspectorAttrs> {
     app
       .request<{ url: string }>({
         method: 'POST',
-        url: app.forum.attribute('apiUrl') + '/herald/images',
+        url: app.forum.attribute('apiUrl') + '/herald-mailings/images',
         serialize: (raw: any) => raw,
         body,
       })

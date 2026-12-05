@@ -18,9 +18,9 @@ use Throwable;
  * is in ("2026-11-02T09:00", "America/New_York") and is stored as UTC with
  * the zone beside it, which is what lets a weekly 9am stay 9am across DST.
  */
-class ScheduleMailing extends Controller
+class ScheduleMailing extends Action
 {
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $mailing = $this->mailing($request);
         $trans = fn (string $key) => $this->translator->trans('ernestdefoe-herald.forum.errors.'.$key);

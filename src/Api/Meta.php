@@ -17,7 +17,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * tags, whether a send carries on without the page open, the social networks
  * a block can link to, and the tags a Latest discussions block can list from.
  */
-class Meta extends Controller
+class Meta extends Action
 {
     public function __construct(
         TranslatorInterface $translator,
@@ -29,7 +29,7 @@ class Meta extends Controller
         parent::__construct($translator, $blocks);
     }
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $tags = [];
 

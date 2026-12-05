@@ -13,7 +13,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * watches, their browser pushes the send along one batch per request, so a
  * forum with no queue worker and no cron still finishes its mailing.
  */
-class ProcessBatch extends Controller
+class ProcessBatch extends Action
 {
     public function __construct(
         TranslatorInterface $translator,
@@ -23,7 +23,7 @@ class ProcessBatch extends Controller
         parent::__construct($translator, $blocks);
     }
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $mailing = $this->mailing($request);
 

@@ -133,7 +133,7 @@ class MailingsTest extends TestCase
     {
         $response = $this->call('POST', '/api/herald/mailings', 1, ['subject' => 'Season opener', 'content' => 'Kickoff is Saturday', 'filters' => []]);
 
-        $this->assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertSame(201, $response->getStatusCode(), (string) $response->getBody());
         $data = $this->body($response)['data'];
         $this->assertSame('Season opener', $data['subject']);
         $this->assertSame('draft', $data['status']);

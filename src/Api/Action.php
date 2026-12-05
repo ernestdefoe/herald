@@ -5,24 +5,19 @@ namespace ErnestDefoe\Herald\Api;
 use Carbon\Carbon;
 use ErnestDefoe\Herald\Builder\Blocks;
 use ErnestDefoe\Herald\Mailing;
-use ErnestDefoe\Herald\Settings;
 use Flarum\Foundation\ValidationException;
-use Flarum\Http\RequestUtil;
 use Flarum\User\User;
 use Illuminate\Support\Arr;
-use Laminas\Diactoros\Response\JsonResponse;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Server\RequestHandlerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Herald's admin endpoints are RPC-style actions on one model (send, schedule,
- * preview, test, resend, export), used only by its own pages, so they answer
- * plain JSON rather than JSON:API resources. Every one is gated on the Herald
- * permission in handle().
+ * One of Herald's staff actions on a mailing (send, schedule, preview, test,
+ * resend…): the logic behind a custom endpoint of MailingResource or
+ * SubscriberResource, which checks the Herald permission before calling it.
+ * They answer plain JSON, the shape Herald's own pages read.
  */
-abstract class Controller implements RequestHandlerInterface
+abstract class Action
 {
     public function __construct(
         protected TranslatorInterface $translator,
@@ -30,16 +25,7 @@ abstract class Controller implements RequestHandlerInterface
     ) {
     }
 
-    abstract protected function respond(ServerRequestInterface $request, User $actor): mixed;
-
-    public function handle(ServerRequestInterface $request): ResponseInterface
-    {
-        $actor = RequestUtil::getActor($request);
-        $actor->assertRegistered();
-        $actor->assertCan(Settings::PERMISSION);
-
-        return new JsonResponse($this->respond($request, $actor));
-    }
+    abstract public function respond(ServerRequestInterface $request, User $actor): mixed;
 
     protected function body(ServerRequestInterface $request): array
     {
@@ -103,7 +89,7 @@ abstract class Controller implements RequestHandlerInterface
      * @param int[] $ids
      * @return array<int, array<string, int>>
      */
-    protected function outcomes(array $ids): array
+    public static function outcomes(array $ids): array
     {
         $out = [];
 

@@ -11,17 +11,18 @@ use Psr\Http\Message\ServerRequestInterface;
  * A mailing's delivery records, 50 a page, optionally one status. Names come
  * from two lookups for the whole page, never one per row.
  */
-class ListDeliveries extends Controller
+class ListDeliveries extends Action
 {
     private const PER_PAGE = 50;
     private const STATUSES = ['queued', 'sent', 'failed', 'skipped', 'unknown'];
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $mailing = $this->mailing($request);
         $params = $request->getQueryParams();
-        $page = max(1, (int) Arr::get($params, 'page', 1));
-        $status = Arr::get($params, 'status');
+        // JSON:API wants a non a-z character in a parameter of our own.
+        $page = max(1, (int) Arr::get($params, 'herald_page', 1));
+        $status = Arr::get($params, 'herald_status');
         $db = $mailing->getConnection();
 
         $query = $db->table('herald_deliveries')
@@ -48,7 +49,7 @@ class ListDeliveries extends Controller
             ])->all(),
             'total' => $total,
             'perPage' => self::PER_PAGE,
-            'outcomes' => (object) ($this->outcomes([$mailing->id])[$mailing->id] ?? []),
+            'outcomes' => (object) (self::outcomes([$mailing->id])[$mailing->id] ?? []),
         ];
     }
 }

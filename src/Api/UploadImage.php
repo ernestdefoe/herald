@@ -23,7 +23,7 @@ use Throwable;
  * original. It is stored under a random name in Herald's own folder of the
  * forum's assets.
  */
-class UploadImage extends Controller
+class UploadImage extends Action
 {
     private const MAX_BYTES = 8 * 1024 * 1024;
     private const MAX_PIXELS = 40_000_000;
@@ -38,7 +38,7 @@ class UploadImage extends Controller
         parent::__construct($translator, $blocks);
     }
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $file = Arr::get($request->getUploadedFiles(), 'image');
         $invalid = fn () => new ValidationException(['image' => $this->translator->trans('ernestdefoe-herald.forum.errors.image_invalid')]);

@@ -7,9 +7,9 @@ use ErnestDefoe\Herald\Mailing;
 use Flarum\User\User;
 use Psr\Http\Message\ServerRequestInterface;
 
-class CancelMailing extends Controller
+class CancelMailing extends Action
 {
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $mailing = $this->mailing($request);
 

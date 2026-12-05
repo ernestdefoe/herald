@@ -186,7 +186,7 @@ class SubscribersTest extends TestCase
         $csv = (string) $this->call('GET', '/api/herald/subscribers/export', 1)->getBody();
         $this->assertStringContainsString('listed@example.com,pending', $csv);
 
-        $this->assertSame(200, $this->call('DELETE', "/api/herald/subscribers/{$subscriber->id}", 1)->getStatusCode());
+        $this->assertSame(204, $this->call('DELETE', "/api/herald/subscribers/{$subscriber->id}", 1)->getStatusCode());
         $this->assertNull($this->row('listed@example.com'));
     }
 

@@ -10,9 +10,9 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * Copy (any mailing, sent ones too), Save as template, and Use a template.
  */
-class CopyMailing extends Controller
+class CopyMailing extends Action
 {
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $original = $this->mailing($request);
         $as = Arr::get($this->body($request), 'as', 'copy');

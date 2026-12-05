@@ -31,7 +31,7 @@ class BuilderTest extends TestCase
         return ['id' => $type.'-1', 'type' => $type, 'data' => $data, 'style' => $style];
     }
 
-    private function create(array $blocks, int $status = 200): array
+    private function create(array $blocks, int $status = 201): array
     {
         $response = $this->call('POST', '/api/herald/mailings', 1, ['subject' => 'Built', 'type' => 'builder', 'blocks' => $blocks]);
         $this->assertSame($status, $response->getStatusCode(), (string) $response->getBody());
@@ -164,7 +164,7 @@ class BuilderTest extends TestCase
     {
         $file = new UploadedFile((new StreamFactory())->createStream($bytes), strlen($bytes), UPLOAD_ERR_OK, $name, $type);
 
-        return $this->send($this->request('POST', '/api/herald/images', ['authenticatedAs' => 1])->withUploadedFiles(['image' => $file]));
+        return $this->send($this->request('POST', '/api/herald-mailings/images', ['authenticatedAs' => 1])->withUploadedFiles(['image' => $file]));
     }
 
     #[Test]
@@ -185,6 +185,6 @@ class BuilderTest extends TestCase
         $this->assertMatchesRegularExpression('#/assets/herald/[0-9a-f]{32}\.jpg$#', $body['url']);
         $this->assertSame(1200, $body['width'], 'Scaled down to the email width');
 
-        $this->assertSame(403, $this->send($this->request('POST', '/api/herald/images', ['authenticatedAs' => 2]))->getStatusCode());
+        $this->assertSame(403, $this->send($this->request('POST', '/api/herald-mailings/images', ['authenticatedAs' => 2]))->getStatusCode());
     }
 }

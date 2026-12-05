@@ -126,7 +126,7 @@ export default class SignupBox extends Component<{ heading?: boolean }> {
     app
       .request({
         method: 'POST',
-        url: app.forum.attribute('apiUrl') + '/herald/subscribe',
+        url: app.forum.attribute('apiUrl') + '/herald-subscribers/subscribe',
         body: { email: this.email, website: this.website },
         errorHandler: (error: any) => {
           this.error = error?.response?.errors?.[0]?.detail || extractText(t('signup.failed'));

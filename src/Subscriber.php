@@ -82,4 +82,14 @@ class Subscriber extends AbstractModel
     {
         return $this->confirmed_at !== null && $this->unsubscribed_at === null;
     }
+
+    /** confirmed, pending (waiting for the confirmation link) or unsubscribed. */
+    public function status(): string
+    {
+        return match (true) {
+            $this->unsubscribed_at !== null => 'unsubscribed',
+            $this->confirmed_at !== null => 'confirmed',
+            default => 'pending',
+        };
+    }
 }

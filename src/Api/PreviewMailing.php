@@ -19,7 +19,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * unsaved content, so the editor and the builder preview before anything is
  * saved; the builder's live preview is this, on every change.
  */
-class PreviewMailing extends Controller
+class PreviewMailing extends Action
 {
     public function __construct(
         TranslatorInterface $translator,
@@ -32,7 +32,7 @@ class PreviewMailing extends Controller
         parent::__construct($translator, $blocks);
     }
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $body = $this->body($request);
 

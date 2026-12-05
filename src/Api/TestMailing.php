@@ -14,7 +14,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Sends the saved mailing to the admin pressing the button, and nobody else.
  */
-class TestMailing extends Controller
+class TestMailing extends Action
 {
     public function __construct(
         TranslatorInterface $translator,
@@ -27,7 +27,7 @@ class TestMailing extends Controller
         parent::__construct($translator, $blocks);
     }
 
-    protected function respond(ServerRequestInterface $request, User $actor): mixed
+    public function respond(ServerRequestInterface $request, User $actor): mixed
     {
         $mailing = $this->mailing($request);
 
