@@ -29,6 +29,7 @@
         "tijsverkoyen/css-to-inline-styles": "^2.2"
     },
     "require-dev": {
+        "flarum/markdown": "^2.0",
         "flarum/phpstan": "^2.0",
         "flarum/testing": "^2.0"
     },

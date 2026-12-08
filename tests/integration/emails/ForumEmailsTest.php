@@ -43,7 +43,9 @@ class ForumEmailsTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('ernestdefoe-herald');
+        // Markdown on, as on a default install: core's notification footer is
+        // Markdown, and its links only become links through flarum/markdown.
+        $this->extension('flarum-markdown', 'ernestdefoe-herald');
         $this->extend(
             (new Extend\Notification())->type(PingBlueprint::class, ['email']),
             (new Extend\View())->namespace('herald-test', __DIR__.'/../../fixtures/views'),
@@ -171,8 +173,7 @@ class ForumEmailsTest extends TestCase
         $email = $this->sendPing();
 
         $this->assertSame('Heads up: <b>Evil</b> & co in Night <i>shots</i>', $email->getSubject());
-        // (Markdown is an extension; the test forum runs without it.)
-        $this->assertStringContainsString('&lt;b&gt;Evil&lt;/b&gt; &amp; co** wrote in Night &lt;i&gt;shots&lt;/i&gt;.', (string) $email->getHtmlBody());
+        $this->assertStringContainsString('Look, <strong>&lt;b&gt;Evil&lt;/b&gt; &amp; co</strong> wrote in Night &lt;i&gt;shots&lt;/i&gt;.', (string) $email->getHtmlBody());
         $this->assertStringNotContainsString('<b>Evil', (string) $email->getHtmlBody());
         $this->assertStringContainsString('Look, <b>Evil</b> & co wrote in Night <i>shots</i>.', (string) $email->getTextBody());
         $this->assertNoMarkers($email);
@@ -268,6 +269,8 @@ class ForumEmailsTest extends TestCase
         $this->assertMatchesRegularExpression('#<table[^>]*dir="rtl"[^>]*style="[^"]*direction:rtl;text-align:right;#', $html, 'the content table');
         $this->assertSame(4, preg_match_all('#<td dir="rtl"[^>]*style="direction:rtl;text-align:right;#', $html), 'header, body and footer cells');
         $this->assertStringNotContainsString('dir="ltr"', $html);
+        $this->assertMatchesRegularExpression('#<a href="http://localhost/notifications/unsubscribe/2/[^"]+"[^>]*>#', $html, 'the unsubscribe link is a link');
+        $this->assertStringNotContainsString('](http', $html, 'no Markdown left in the footer');
 
         // A redesigned body.
         $this->customise(['blocks' => [['id' => 'h', 'type' => 'text', 'data' => ['text' => 'Hello {actor_name}']]]]);
