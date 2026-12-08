@@ -6,7 +6,7 @@
 --}}
 <x-mail::html :greeting="false" :signoff="false">
     <x-slot:content>
-        <div class="herald-built" dir="{{ $heraldDir }}">{!! $heraldBody !!}</div>
+        <div class="herald-built" dir="{{ $heraldDir }}" style="direction:{{ $heraldDir }};text-align:{{ $heraldDir === 'rtl' ? 'right' : 'left' }};">{!! $heraldBody !!}</div>
     </x-slot:content>
 
     <x-slot:footer>

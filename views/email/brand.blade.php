@@ -13,6 +13,10 @@
     $font = \ErnestDefoe\Herald\Emails\Brand::FONTS[$heraldBrand['font']];
     $width = $heraldBrand['width'];
     $start = $heraldDir === 'rtl' ? 'right' : 'left';
+    // Gmail drops <html dir>, so every table and cell that holds text says it
+    // again, as an attribute and inline: a right-to-left email keeps its
+    // punctuation and embedded English words in place.
+    $flow = 'direction:'.$heraldDir.';text-align:'.$start.';';
     $forumTitle = $settings->get('forum_title');
 @endphp
 @php ob_start(); @endphp
@@ -34,9 +38,9 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ $c['page'] }}" style="background-color:{{ $c['page'] }};">
     <tr>
         <td align="center" class="herald-shell" style="padding:24px 12px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ $c['background'] }}" style="max-width:{{ $width }}px;table-layout:fixed;background-color:{{ $c['background'] }};font-family:{{ $font }};color:{{ $c['text'] }};text-align:{{ $start }};">
+            <table role="presentation" dir="{{ $heraldDir }}" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ $c['background'] }}" style="max-width:{{ $width }}px;table-layout:fixed;background-color:{{ $c['background'] }};font-family:{{ $font }};color:{{ $c['text'] }};{{ $flow }}">
                 <tr>
-                    <td class="herald-pad" bgcolor="{{ $c['header'] }}" style="padding:18px 24px;background-color:{{ $c['header'] }};color:{{ $c['headerText'] }};">
+                    <td dir="{{ $heraldDir }}" class="herald-pad" bgcolor="{{ $c['header'] }}" style="{{ $flow }}padding:18px 24px;background-color:{{ $c['header'] }};color:{{ $c['headerText'] }};">
                         <a href="{{ $url->to('forum')->base() }}" style="color:{{ $c['headerText'] }};text-decoration:none;font-size:20px;font-weight:700;">
                             @if ($heraldLogo)
                                 <img src="{{ $heraldLogo['url'] }}" alt="{{ $forumTitle }}"@if ($heraldLogo['width']) width="{{ $heraldLogo['width'] }}" height="{{ $heraldLogo['height'] }}"@endif style="display:block;border:0;height:auto;max-width:100%;max-height:60px;">
@@ -50,10 +54,10 @@
                     </td>
                 </tr>
                 @if (trim((string) ($header ?? '')) !== '')
-                    <tr><td class="herald-pad herald-content" style="padding:24px 24px 0;font-size:16px;color:{{ $c['text'] }};">{{ $header }}</td></tr>
+                    <tr><td dir="{{ $heraldDir }}" class="herald-pad herald-content" style="{{ $flow }}padding:24px 24px 0;font-size:16px;color:{{ $c['text'] }};">{{ $header }}</td></tr>
                 @endif
                 <tr>
-                    <td class="herald-pad herald-content" style="padding:20px 24px;font-size:15px;line-height:1.6;color:{{ $c['text'] }};overflow-wrap:anywhere;word-break:break-word;">
+                    <td dir="{{ $heraldDir }}" class="herald-pad herald-content" style="{{ $flow }}padding:20px 24px;font-size:15px;line-height:1.6;color:{{ $c['text'] }};overflow-wrap:anywhere;word-break:break-word;">
                         @if (! isset($greeting) || $greeting !== false)
                             <p>{!! $translator->trans('core.email.greeting', ['displayName' => $username ?? '']) !!}</p>
                         @endif
@@ -64,7 +68,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="herald-pad" style="padding:16px 24px 20px;border-top:1px solid {{ $c['page'] }};font-size:12px;line-height:1.5;color:{{ $c['text'] }};overflow-wrap:anywhere;word-break:break-word;">
+                    <td dir="{{ $heraldDir }}" class="herald-pad" style="{{ $flow }}padding:16px 24px 20px;border-top:1px solid {{ $c['page'] }};font-size:12px;line-height:1.5;color:{{ $c['text'] }};overflow-wrap:anywhere;word-break:break-word;">
                         {{ $footer ?? '' }}
                         {!! $heraldFooter !!}
                     </td>

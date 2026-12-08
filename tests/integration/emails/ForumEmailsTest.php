@@ -4,6 +4,8 @@ namespace ErnestDefoe\Herald\Tests\integration\emails;
 
 use Carbon\Carbon;
 use ErnestDefoe\Herald\Emails\Overrides;
+use ErnestDefoe\Herald\Mail\Renderer;
+use ErnestDefoe\Herald\Mailing;
 use ErnestDefoe\Herald\Tests\fixtures\PingBlueprint;
 use ErnestDefoe\Herald\Tests\integration\SeedsHerald;
 use Flarum\Extend;
@@ -245,6 +247,39 @@ class ForumEmailsTest extends TestCase
         $this->assertStringContainsString('dir="ltr"', $html);
         $this->assertStringContainsString('pinged you in', $html);
         $this->assertNoMarkers($email);
+    }
+
+    /**
+     * mabioca, ernestdefoe.online d/103: Gmail drops <html dir>, so a Persian
+     * notification lost its direction while "Send a test to me" (whose body
+     * always sits in a dir'd wrapper) looked fine. Every path now says it on
+     * the elements inboxes keep.
+     */
+    #[Test]
+    public function a_real_notification_in_a_right_to_left_language_keeps_its_direction_in_gmail(): void
+    {
+        $this->setting('default_locale', 'fa');
+        $response = $this->call('POST', '/api/herald-email-templates/brand', 1, ['enabled' => true, 'brand' => []]);
+        $this->assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+
+        // The extension's own view inside the branded frame.
+        $html = (string) $this->sendPing()->getHtmlBody();
+        $this->assertStringContainsString('pinged you in', $html);
+        $this->assertMatchesRegularExpression('#<table[^>]*dir="rtl"[^>]*style="[^"]*direction:rtl;text-align:right;#', $html, 'the content table');
+        $this->assertSame(4, preg_match_all('#<td dir="rtl"[^>]*style="direction:rtl;text-align:right;#', $html), 'header, body and footer cells');
+        $this->assertStringNotContainsString('dir="ltr"', $html);
+
+        // A redesigned body.
+        $this->customise(['blocks' => [['id' => 'h', 'type' => 'text', 'data' => ['text' => 'Hello {actor_name}']]]]);
+        $this->sendPing();
+        $html = (string) $this->sendPing()->getHtmlBody();
+        $this->assertMatchesRegularExpression('#class="herald-built" dir="rtl" style="direction:rtl;text-align:right;#', $html);
+
+        // A bulk mailing, rendered in the reader's language.
+        $mailing = Mailing::query()->findOrFail(1);
+        $html = $this->app()->getContainer()->make(Renderer::class)->template($mailing, 'fa')->html;
+        $this->assertMatchesRegularExpression('#class="herald-(built|body)" dir="rtl" style="[^"]*direction: ?rtl; ?text-align: ?right;#', $html);
+        $this->assertStringContainsString('dir="ltr"', $this->app()->getContainer()->make(Renderer::class)->template($mailing, 'en')->html);
     }
 
     #[Test]
