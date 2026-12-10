@@ -107,7 +107,8 @@ return [
                 // it is a lookup in Herald's own table (OptOut).
                 ->visible(fn (User $user, Context $context) => $context->getActor()->id === $user->id && ($context->showing(Resource\UserResource::class) || $context->updating(Resource\UserResource::class)))
                 ->writable(fn (User $user, Context $context) => $context->getActor()->id === $user->id)
-                ->get(fn (User $user) => OptOut::subscribed($user->id))
+                // An account still being created has no id and no opt-out yet: it is subscribed.
+                ->get(fn (User $user) => $user->id === null || OptOut::subscribed($user->id))
                 ->set(fn () => null)
                 ->save(fn (User $user, $value) => OptOut::set($user->id, (bool) $value)),
         ]),

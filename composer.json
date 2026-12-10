@@ -31,7 +31,8 @@
     "require-dev": {
         "flarum/markdown": "^2.0",
         "flarum/phpstan": "^2.0",
-        "flarum/testing": "^2.0"
+        "flarum/testing": "^2.0",
+        "fof/anti-spam": "^2.0.4"
     },
     "autoload": {
         "psr-4": {
